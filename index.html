@@ -12,6 +12,17 @@
 
 
 
+
+
+
+
+
+
+
+
+
+
+
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -1089,7 +1100,7 @@ border:3px solid black;
 
 /* 純點座標分頁 */
 #purePointsTab{width:70%;margin:30px auto;padding:22px;box-sizing:border-box;background:transparent;color:#24364b;}
-#purePointsTab .pureHero{display:flex;align-items:center;gap:22px;padding:0 0 12px;border-bottom:2px solid #c9def4;margin-bottom:22px;}
+#purePointsTab .pureHero{display:flex;align-items:center;gap:22px;padding:0 0 12px;border-bottom:2px solid #c9def4;margin:0 0 22px;width:100%;box-sizing:border-box;}
 #purePointsTab .pureHero img{width:150px;height:150px;object-fit:contain;}
 #purePointsTab h1{font-size:30px;margin:0;}
 #purePointsTab .purePanel{background:#fff;border-radius:20px;padding:22px;box-shadow:0 4px 12px rgba(0,0,0,.1);}
@@ -1103,6 +1114,11 @@ border:3px solid black;
 
 
 /* ===== 純點座標版面調整：三欄展示、分類標題置中、分隔線一致 ===== */
+#purePointsTab .pureHero{
+    width:100%;
+    margin:0 0 22px;
+    box-sizing:border-box;
+}
 #purePointsTab .pureCategory h2{
     text-align:center;
     width:100%;
@@ -3533,6 +3549,10 @@ async function copyPhantomOutput(textareaId){
 
 </body>
 </html>
+
+
+
+
 
 
 
