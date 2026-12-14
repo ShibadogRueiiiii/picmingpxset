@@ -1390,6 +1390,18 @@ border:3px solid black;
     .pageTabButton{padding:7px 4px !important;font-size:12px !important;text-align:center;white-space:nowrap;}
     #fixedRoutesTab .headerTitle{padding-right:168px !important;}
 }
+
+/* LINE 社群按鈕：放在四個分頁按鈕旁邊 */
+.lineCommunityButton{
+    display:inline-flex;align-items:center;justify-content:center;
+    background:#06c755 !important;color:#ffffff !important;
+    border-color:#06c755 !important;text-decoration:none;
+    box-sizing:border-box;white-space:nowrap;
+}
+.lineCommunityButton:hover{filter:brightness(1.06);}
+@media(max-width:800px){
+    .lineCommunityButton{grid-column:1 / -1;font-size:11.5px !important;padding:7px 2px !important;}
+}
 </style>
 </head>
 
@@ -1400,6 +1412,7 @@ border:3px solid black;
     <button type="button" class="pageTabButton" id="appTabButton" onclick="switchPageTab('app')">定位程式</button>
     <button type="button" class="pageTabButton" id="fixedRoutesTabButton" onclick="switchPageTab('fixedRoutes')">刷盆路線</button>
     <button type="button" class="pageTabButton" id="purePointsTabButton" onclick="switchPageTab('purePoints')">純點座標</button>
+    <a class="pageTabButton lineCommunityButton" href="https://line.me/ti/g2/iXurN_a4Igx90UOYJNT1XqEdLmDSA95IK6mnDg?utm_source=invitation&utm_medium=link_copy&utm_campaign=default" target="_blank" rel="noopener">💬 加入ShiBaGPS Line社群</a>
 </div>
 <div id="generatorTab">
 
