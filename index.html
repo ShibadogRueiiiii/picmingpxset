@@ -1281,12 +1281,6 @@ border:3px solid black;
     transition:transform .15s;
 }
 #appTab .shibaDownloadBtn:hover{transform:translateY(-2px) scale(1.01);}
-#appTab .shibaFolderBtn{
-    display:inline-block;margin:12px auto 0;padding:10px 18px;border-radius:11px;
-    border:1.5px solid #b9d7f5;background:#eaf4ff;color:#24364b;
-    font-size:15px;font-weight:800;text-decoration:none;
-}
-#appTab .shibaFolderBtn:hover{filter:brightness(0.97);}
 #appTab .appInstallSteps{
     display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 0;text-align:left;
 }
@@ -1353,13 +1347,6 @@ border:3px solid black;
     cursor:pointer;font-size:16px;font-weight:900;color:#24364b;line-height:1.55;
 }
 #appTab details.appFaq p{margin:9px 0 2px;font-size:14.5px;line-height:1.75;color:#526b86;}
-#appTab .appVersionList{margin:14px 0 0;padding:0;list-style:none;text-align:left;}
-#appTab .appVersionList li{
-    display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
-    padding:9px 13px;margin:0 0 7px;border-radius:10px;
-    background:#f6faff;border:1px solid #d7e6f6;font-size:14px;color:#385b7e;
-}
-#appTab .appVersionList a{color:#1676c5;font-weight:800;text-decoration:none;white-space:nowrap;}
 #appTab .appDisclaimer{
     margin:0 0 26px;padding:15px 18px;border-radius:14px;
     background:rgba(255,255,255,.78);border:1px solid #c9def4;
@@ -1738,14 +1725,12 @@ background:#f2f8ff;
 
     <div class="appDownloadCard">
         <p class="shibaLatestVersion">正在查詢雲端最新版本…</p>
-        <a class="shibaDownloadBtn" href="https://drive.google.com/drive/folders/17uKJNIe-fFc7ebHGrqxJQHxrtAHOPRnX?usp=drive_link" target="_blank" rel="noopener">⬇️ 下載 ShiBaGPS 最新版</a>
-        <a class="shibaFolderBtn" href="https://drive.google.com/drive/folders/17uKJNIe-fFc7ebHGrqxJQHxrtAHOPRnX?usp=drive_link" target="_blank" rel="noopener">📁 開啟雲端資料夾（所有版本）</a>
+        <a class="shibaDownloadBtn" href="#">⬇️ 下載 ShiBaGPS 最新版</a>
         <div class="appInstallSteps">
             <div class="appInstallStep"><b>① 下載 APK</b><br>按上方按鈕下載最新版安裝檔（Android 8.0 以上）。</div>
             <div class="appInstallStep"><b>② 允許安裝</b><br>第一次安裝時，系統會要求允許「安裝未知應用程式」，開啟一次即可；之後更新可直接覆蓋安裝，資料保留。</div>
             <div class="appInstallStep"><b>③ 完成前置設定</b><br>開啟程式後照設定頁檢核清單完成 7 項設定，就能開始瞬移與跑路線。</div>
         </div>
-        <ul class="appVersionList" id="shibaVersionList"></ul>
     </div>
 
     <section class="appSection">
@@ -1800,7 +1785,7 @@ background:#f2f8ff;
 
     <section class="appSection">
         <h2 class="appSectionTitle">❓ 常見問題</h2>
-        <details class="appFaq"><summary>下載按鈕會下載到最新版本嗎？</summary><p>會。網站會自動查詢雲端資料夾裡版本號最高的 APK，按鈕永遠指向最新版；程式內「設定 → 檢查更新」也能直接更新。想找舊版本可開啟雲端資料夾自行挑選。</p></details>
+        <details class="appFaq"><summary>下載按鈕會下載到最新版本嗎？</summary><p>會。網站會自動查詢雲端資料夾裡版本號最高的 APK，按下載按鈕就直接下載最新版，不用進雲端資料夾挑選；程式內「設定 → 檢查更新」也能直接更新。</p></details>
         <details class="appFaq"><summary>更新後我的路線和設定還在嗎？</summary><p>在的。新版本直接覆蓋安裝即可，路線、標籤、腳印與設定都會保留。換手機前建議先用程式內的「資料備份」匯出備份檔，再到新手機還原。</p></details>
         <details class="appFaq"><summary>啟動定位後位置沒有改變？</summary><p>先確認開發者選項的「選取模擬位置資訊應用程式」有選 ShiBaGPS，並允許定位權限。首頁警示圖標或設定頁檢核清單會告訴你缺哪一項。</p></details>
         <details class="appFaq"><summary>路線跑到一半停住了？</summary><p>多半是電池最佳化把程式殺掉。請把 ShiBaGPS 的電池用量設為「不受限制」，並參考程式內設定頁的各廠牌教學（Samsung、Xiaomi、OPPO、vivo、Pixel）。</p></details>
@@ -1810,8 +1795,7 @@ background:#f2f8ff;
 
     <div class="appDownloadCard">
         <p class="shibaLatestVersion">正在查詢雲端最新版本…</p>
-        <a class="shibaDownloadBtn" href="https://drive.google.com/drive/folders/17uKJNIe-fFc7ebHGrqxJQHxrtAHOPRnX?usp=drive_link" target="_blank" rel="noopener">⬇️ 下載 ShiBaGPS 最新版</a>
-        <a class="shibaFolderBtn" href="https://drive.google.com/drive/folders/17uKJNIe-fFc7ebHGrqxJQHxrtAHOPRnX?usp=drive_link" target="_blank" rel="noopener">📁 開啟雲端資料夾（所有版本）</a>
+        <a class="shibaDownloadBtn" href="#">⬇️ 下載 ShiBaGPS 最新版</a>
     </div>
 
     <p class="appDisclaimer">ShiBaGPS 為玩家自製工具，與《Pikmin Bloom》及其官方營運團隊無隸屬關係。使用虛擬定位可能有帳號風險，請自行評估後使用。</p>
@@ -1922,7 +1906,7 @@ function switchPageTab(tabName){
    作法與刷盆路線、純點座標相同：用 Google Apps Script（JSONP）讀雲端資料夾，
    自動挑版本號最高的 APK，下載按鈕永遠指向最新版。
    部署附帶的 Apps Script 後，把部署網址填入 SHIBAGPS_SCRIPT_URL 即可啟用自動查詢；
-   未填時按鈕會開啟雲端資料夾，讓用戶自行選版本號最高的檔案。 */
+   用戶按下載按鈕直接下載最新版，不用進雲端資料夾挑選。 */
 const SHIBAGPS_FOLDER_ID="17uKJNIe-fFc7ebHGrqxJQHxrtAHOPRnX";
 const SHIBAGPS_FOLDER_URL="https://drive.google.com/drive/folders/"+SHIBAGPS_FOLDER_ID+"?usp=drive_link";
 const SHIBAGPS_SCRIPT_URL="https://script.google.com/macros/s/AKfycbzQ5rvAzNoKk4klOMGTpJuQxJlka4QmgwDW1nl3C540wq4mqH7AiOIkxE82_Bcpyqj1/exec"; /* 已部署：自動查詢雲端最新版 */
@@ -1938,41 +1922,19 @@ function setShibaGpsDownloadState(versionText,downloadUrl,buttonText){
  });
 }
 
-function renderShibaGpsVersionList(files){
- const list=document.getElementById("shibaVersionList");
- if(!list) return;
- list.innerHTML="";
- (Array.isArray(files)?files:[]).slice(0,5).forEach(function(file){
-  if(!file||!file.name) return;
-  const li=document.createElement("li");
-  const name=document.createElement("span");
-  name.textContent=file.name;
-  li.appendChild(name);
-  if(file.downloadUrl){
-   const link=document.createElement("a");
-   link.href=file.downloadUrl;
-   link.target="_blank";
-   link.rel="noopener";
-   link.textContent="下載";
-   li.appendChild(link);
-  }
-  list.appendChild(li);
- });
-}
-
 function loadShibaGpsLatest(forceRefresh){
  if(shibaGpsLatestLoading) return;
  if(shibaGpsLatestLoaded&&!forceRefresh) return;
  if(!SHIBAGPS_SCRIPT_URL){
   setShibaGpsDownloadState(
-   "📁 最新版都在雲端資料夾裡，按下方按鈕開啟後，選版本號最高的 APK 下載即可。",
-   SHIBAGPS_FOLDER_URL,
-   "⬇️ 開啟雲端資料夾下載最新版"
+   "⚠️ 最新版本查詢尚未設定，請稍後再試。",
+   "#",
+   "⬇️ 下載 ShiBaGPS 最新版"
   );
   return;
  }
  shibaGpsLatestLoading=true;
- setShibaGpsDownloadState("正在查詢雲端最新版本…",SHIBAGPS_FOLDER_URL,"⬇️ 下載 ShiBaGPS 最新版");
+ setShibaGpsDownloadState("正在查詢雲端最新版本…","#","⬇️ 下載 ShiBaGPS 最新版");
  const callbackName="__shibaGpsCallback_"+(++shibaGpsJsonpCounter);
  let script=document.createElement("script");
  let finished=false;
@@ -1986,9 +1948,9 @@ function loadShibaGpsLatest(forceRefresh){
   try{delete window[callbackName];}catch(e){window[callbackName]=undefined;}
   if(error){
    setShibaGpsDownloadState(
-    "⚠️ 最新版本查詢失敗（"+error.message+"），按下方按鈕開啟雲端資料夾，選版本號最高的 APK 下載。",
-    SHIBAGPS_FOLDER_URL,
-    "⬇️ 開啟雲端資料夾下載最新版"
+    "⚠️ 最新版本查詢失敗（"+error.message+"），請按下方按鈕重新查詢。",
+    "#",
+    "🔄 重新查詢最新版本"
    );
    return;
   }
@@ -1996,10 +1958,9 @@ function loadShibaGpsLatest(forceRefresh){
   const latest=data.latest||{};
   setShibaGpsDownloadState(
    "🎉 目前最新版本："+(latest.version||"")+"（"+(latest.name||"")+"）",
-   latest.downloadUrl||SHIBAGPS_FOLDER_URL,
+   latest.downloadUrl||"#",
    "⬇️ 下載 ShiBaGPS "+(latest.version||"最新版")
   );
-  renderShibaGpsVersionList(data.files);
  }
  window[callbackName]=function(data){
   if(!data||data.ok!==true||!data.latest){
@@ -2012,6 +1973,15 @@ function loadShibaGpsLatest(forceRefresh){
  script.src=SHIBAGPS_SCRIPT_URL+(SHIBAGPS_SCRIPT_URL.includes("?")?"&":"?")+"callback="+encodeURIComponent(callbackName)+"&t="+Date.now();
  document.head.appendChild(script);
 }
+
+/* 下載按鈕點擊：已查到最新版就直接下載；還沒查到先查詢，不讓用戶進雲端資料夾挑選 */
+document.querySelectorAll(".shibaDownloadBtn").forEach(function(btn){
+ btn.addEventListener("click",function(event){
+  if(shibaGpsLatestLoaded) return;
+  event.preventDefault();
+  loadShibaGpsLatest(true);
+ });
+});
 let purePointsData=[];
 // 部署 Apps Script 網頁應用程式後，將網址填入下方變數。
 const PURE_POINTS_SCRIPT_URL="https://script.google.com/macros/s/AKfycbwSkzff1nixPvL1jXuGci4MMf0bTEIqchvTguA72LpiaAOJ2kr0QKaFDFjJGYAih_ftwQ/exec";
