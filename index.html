@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>皮克敏路線產生器｜GPX 收果、種花與刷盆路線工具｜柴狗</title>
-<meta name="description" content="柴狗皮克敏路線產生器，提供免費 GPX 路線製作與地圖預覽，支援 GPS 座標輸入、準確收果、隨機收果、種花路線、魅影路線及刷盆掛機路線，方便皮克敏玩家建立與比較路線。">
+<meta name="description" content="柴狗皮克敏路線產生器，提供免費 GPX 路線製作與地圖預覽，支援 GPS 座標輸入、準確收果、隨機收果、種花路線、九種虛擬定位程式（Easy GPS Mock、JoyStick、Flashman、iAnyGo、藍色地圖、PoGoskill、魅影、FakeGPS、Lockito）收果與種花路線及刷盆掛機路線，方便皮克敏玩家建立與比較路線。">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://picmingpxset.vercel.app/">
 <meta name="theme-color" content="#eaf4ff">
@@ -13,11 +13,11 @@
 <meta property="og:locale" content="zh_TW">
 <meta property="og:site_name" content="柴狗路線生成器">
 <meta property="og:title" content="皮克敏路線產生器｜GPX 收果、種花與刷盆路線工具｜柴狗">
-<meta property="og:description" content="免費製作皮克敏 GPX 路線，支援收果、種花、魅影、刷盆路線與地圖預覽。">
+<meta property="og:description" content="免費製作皮克敏 GPX 路線，支援收果、種花、九種虛擬定位程式路線下載、刷盆路線與地圖預覽。">
 <meta property="og:url" content="https://picmingpxset.vercel.app/">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="皮克敏路線產生器｜柴狗">
-<meta name="twitter:description" content="免費製作皮克敏 GPX 路線，支援收果、種花、魅影、刷盆路線與地圖預覽。">
+<meta name="twitter:description" content="免費製作皮克敏 GPX 路線，支援收果、種花、九種虛擬定位程式路線下載、刷盆路線與地圖預覽。">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -25,7 +25,7 @@
   "name": "柴狗皮克敏路線產生器",
   "alternateName": "柴狗路線生成器",
   "url": "https://picmingpxset.vercel.app/",
-  "description": "提供皮克敏玩家使用的 GPX 路線工具，支援 GPS 座標輸入、收果路線、種花路線、魅影路線、刷盆掛機路線及地圖預覽。",
+  "description": "提供皮克敏玩家使用的 GPX 路線工具，支援 GPS 座標輸入、收果路線、種花路線、九種虛擬定位程式路線下載、刷盆掛機路線及地圖預覽。",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Any",
   "inLanguage": "zh-TW",
@@ -1122,6 +1122,127 @@ border:3px solid black;
         font-size:12px;
     }
 }
+
+/* ===== 九種程式路線下載區：每個程式都有收果＋種花兩個區塊 ===== */
+.bottomButtonPanel{grid-template-columns:minmax(0,1fr);}
+.programDownloadNote{
+    grid-column:1 / -1;
+    margin:-2px 0 2px;
+    color:#526b86;
+    font-size:15px;
+    line-height:1.65;
+}
+.programToolbar{
+    grid-column:1 / -1;
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:8px;
+}
+.programToolbar button{
+    width:auto;
+    margin:0;
+    padding:10px 16px;
+    border:1px solid #c9def4;
+    border-radius:10px;
+    background:#eaf4ff;
+    color:#24364b;
+    font-size:15px;
+    font-weight:800;
+    cursor:pointer;
+}
+.programToolbar button:hover{filter:brightness(0.97);}
+.programToolbar .programZipBtn{
+    border:none;
+    background:linear-gradient(135deg,#00c853,#64dd17);
+    color:#ffffff;
+    box-shadow:0 4px 12px rgba(0,200,83,0.3);
+}
+.programSelectionSummary{
+    color:#526b86;
+    font-size:14px;
+    font-weight:700;
+}
+.programCard{
+    grid-column:1 / -1;
+    min-width:0;
+    padding:16px;
+    border:1px solid #c9def4;
+    border-radius:16px;
+    background:#f6faff;
+    box-sizing:border-box;
+}
+.programHeader{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin:0 0 12px;
+}
+.programTitle{
+    margin:0;
+    color:#24364b;
+    font-size:21px;
+    font-weight:800;
+    line-height:1.3;
+}
+.programFormat{
+    margin-left:8px;
+    color:#526b86;
+    font-size:13px;
+    font-weight:700;
+    white-space:nowrap;
+}
+.programSelect{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    flex:0 0 auto;
+    color:#24364b;
+    font-size:14px;
+    font-weight:800;
+    cursor:pointer;
+    white-space:nowrap;
+}
+.programSelect input{
+    width:auto;
+    margin:0;
+    padding:0;
+    cursor:pointer;
+}
+.programBlocks{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+}
+.programBtn{
+    width:100%;
+    margin:0;
+    padding:14px;
+    border:none;
+    border-radius:14px;
+    color:#ffffff;
+    font-size:20px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.2s;
+    box-shadow:0 6px 16px rgba(36,54,75,0.22);
+    overflow-wrap:anywhere;
+}
+.programBtn:hover{transform:translateY(-2px) scale(1.02);}
+@media (max-width:800px){
+    .programDownloadNote{font-size:12px;line-height:1.55;}
+    .programToolbar{gap:6px;}
+    .programToolbar button{padding:8px 10px;font-size:12px;border-radius:9px;}
+    .programSelectionSummary{font-size:12px;}
+    .programCard{padding:10px;border-radius:12px;}
+    .programHeader{margin-bottom:8px;gap:8px;}
+    .programTitle{font-size:16px;}
+    .programFormat{font-size:11px;margin-left:4px;}
+    .programSelect{font-size:12px;}
+    .programBlocks{gap:8px;}
+    .programBtn{padding:10px 5px;font-size:13px;line-height:1.4;border-radius:10px;}
+}
 </style>
 </head>
 
@@ -1140,7 +1261,7 @@ border:3px solid black;
     <div class="headerTitleRow">
         <div class="headerTextBlock">
             <h1 class="headerTitle">柴狗路線生成器</h1>
-            <p class="headerSubtitle">產生的路線檔案共用joystick、易移、iGeogo.下方也有提供魅影檔案供下載</p>
+            <p class="headerSubtitle">產生的路線檔案支援 Easy GPS Mock、JoyStick、Flashman、iAnyGo、藍色地圖、PoGoskill、魅影、FakeGPS、Lockito 九種程式，下方每個程式都有收果與種花檔案供下載</p>
         </div>
     </div>
 </header>
@@ -1204,21 +1325,180 @@ border:3px solid black;
         <button class="allDownloadBtn" onclick="downloadAllRoutes()">⬇️ 一鍵下載收果＋種花路線</button>
     </div>
 
-    <!-- 最下面：魅影功能獨立成一區 -->
+    <!-- 最下面：九種程式下載區，每個程式都有收果＋種花兩個區塊 -->
     <div class="bottomButtonPanel">
-        <h2 class="downloadSectionTitle phantomSectionTitle">魅影下載區</h2>
-        <div class="phantomItem">
-            <button class="phantomFruitBtn" onclick="downloadPhantomFruitRoute()">🥷 魅影收果路線</button>
-            <textarea id="phantomFruitOutput" class="phantomOutput" placeholder="按下上方任一預覽按鈕後，這裡會自動顯示魅影收果 GPX 檔案完整內容" readonly></textarea>
-            <button class="phantomCopyBtn" onclick="copyPhantomOutput('phantomFruitOutput')">📋 一鍵複製收果內容</button>
+        <h2 class="downloadSectionTitle phantomSectionTitle">各程式路線下載區（9 種程式）</h2>
+        <p class="programDownloadNote">每個程式都有「收果」與「種花」兩個區塊，點位邏輯與原本魅影相同（收果為輸入座標依序連線；種花為每個中心點 25 公尺八邊形），差別只在各程式的 GPX 格式。勾選程式後可打包 ZIP，下載內容與下方預覽框相同。</p>
+        <div class="programToolbar">
+            <button type="button" onclick="setAllProgramsSelected(true)">☑️ 全選程式</button>
+            <button type="button" onclick="setAllProgramsSelected(false)">⬜ 清除勾選</button>
+            <button type="button" class="programZipBtn" onclick="downloadProgramsZip(false)">📦 下載已選 ZIP</button>
+            <button type="button" class="programZipBtn" onclick="downloadProgramsZip(true)">📦 一鍵全部打包（9 程式 × 收果＋種花）</button>
+            <span class="programSelectionSummary" id="programSelectionSummary"></span>
         </div>
-        <div class="phantomItem">
-            <button class="phantomFlowerBtn" onclick="downloadPhantomFlowerRoute()">🥷 魅影種花路線</button>
-            <textarea id="phantomFlowerOutput" class="phantomOutput" placeholder="按下上方任一預覽按鈕後，這裡會自動顯示魅影種花 GPX 檔案完整內容" readonly></textarea>
-            <button class="phantomCopyBtn" onclick="copyPhantomOutput('phantomFlowerOutput')">📋 一鍵複製種花內容</button>
-        </div>
+        <section class="programCard" aria-label="Easy GPS Mock 路線下載">
+            <div class="programHeader">
+                <h3 class="programTitle">🗺️ Easy GPS Mock<span class="programFormat">GPX / RTE</span></h3>
+                <label class="programSelect"><input type="checkbox" class="programSelectCheckbox" data-program-id="easy_gps_mock" checked>加入打包</label>
+            </div>
+            <div class="programBlocks">
+            <div class="phantomItem">
+                <button class="programBtn" style="background:linear-gradient(135deg,#1565c0,#42a5f5);" onclick="downloadProgramRoute('easy_gps_mock','fruit')">🗺️ Easy GPS Mock 收果路線</button>
+                <textarea id="easy_gps_mockFruitOutput" class="phantomOutput programOutput" placeholder="輸入座標後，這裡會自動顯示 Easy GPS Mock 收果 GPX 檔案完整內容" readonly></textarea>
+                <button class="phantomCopyBtn" onclick="copyPhantomOutput('easy_gps_mockFruitOutput')">📋 一鍵複製收果內容</button>
+            </div>
+            <div class="phantomItem">
+                <button class="programBtn" style="background:linear-gradient(135deg,#00695c,#26a69a);" onclick="downloadProgramRoute('easy_gps_mock','flower')">🗺️ Easy GPS Mock 種花路線</button>
+                <textarea id="easy_gps_mockFlowerOutput" class="phantomOutput programOutput" placeholder="輸入座標後，這裡會自動顯示 Easy GPS Mock 種花 GPX 檔案完整內容" readonly></textarea>
+                <button class="phantomCopyBtn" onclick="copyPhantomOutput('easy_gps_mockFlowerOutput')">📋 一鍵複製種花內容</button>
+            </div>
+            </div>
+        </section>
+        <section class="programCard" aria-label="JoyStick 路線下載">
+            <div class="programHeader">
+                <h3 class="programTitle">🕹️ JoyStick<span class="programFormat">TRKPT</span></h3>
+                <label class="programSelect"><input type="checkbox" class="programSelectCheckbox" data-program-id="joystick" checked>加入打包</label>
+            </div>
+            <div class="programBlocks">
+            <div class="phantomItem">
+                <button class="programBtn" style="background:linear-gradient(135deg,#ef6c00,#ffb300);" onclick="downloadProgramRoute('joystick','fruit')">🕹️ JoyStick 收果路線</button>
+                <textarea id="joystickFruitOutput" class="phantomOutput programOutput" placeholder="輸入座標後，這裡會自動顯示 JoyStick 收果 GPX 檔案完整內容" readonly></textarea>
+                <button class="phantomCopyBtn" onclick="copyPhantomOutput('joystickFruitOutput')">📋 一鍵複製收果內容</button>
+            </div>
+            <div class="phantomItem">
+                <button class="programBtn" style="background:linear-gradient(135deg,#2e7d32,#9ccc65);" onclick="downloadProgramRoute('joystick','flower')">🕹️ JoyStick 種花路線</button>
+                <textarea id="joystickFlowerOutput" class="phantomOutput programOutput" placeholder="輸入座標後，這裡會自動顯示 JoyStick 種花 GPX 檔案完整內容" readonly></textarea>
+                <button class="phantomCopyBtn" onclick="copyPhantomOutput('joystickFlowerOutput')">📋 一鍵複製種花內容</button>
+            </div>
+            </div>
+        </section>
+        <section class="programCard" aria-label="Flashman 路線下載">
+            <div class="programHeader">
+                <h3 class="programTitle">⚡ Flashman<span class="programFormat">WPT</span></h3>
+                <label class="programSelect"><input type="checkbox" class="programSelectCheckbox" data-program-id="flashman" checked>加入打包</label>
+            </div>
+            <div class="programBlocks">
+            <div class="phantomItem">
+                <button class="programBtn" style="background:linear-gradient(135deg,#00838f,#26c6da);" onclick="downloadProgramRoute('flashman','fruit')">⚡ Flashman 收果路線</button>
+                <textarea id="flashmanFruitOutput" class="phantomOutput programOutput" placeholder="輸入座標後，這裡會自動顯示 Flashman 收果 GPX 檔案完整內容" readonly></textarea>
+                <button class="phantomCopyBtn" onclick="copyPhantomOutput('flashmanFruitOutput')">📋 一鍵複製收果內容</button>
+            </div>
+            <div class="phantomItem">
+                <button class="programBtn" style="background:linear-gradient(135deg,#558b2f,#aed581);" onclick="downloadProgramRoute('flashman','flower')">⚡ Flashman 種花路線</button>
+                <textarea id="flashmanFlowerOutput" class="phantomOutput programOutput" placeholder="輸入座標後，這裡會自動顯示 Flashman 種花 GPX 檔案完整內容" readonly></textarea>
+                <button class="phantomCopyBtn" onclick="copyPhantomOutput('flashmanFlowerOutput')">📋 一鍵複製種花內容</button>
+            </div>
+            </div>
+        </section>
+        <section class="programCard" aria-label="iAnyGo 路線下載">
+            <div class="programHeader">
+                <h3 class="programTitle">📍 iAnyGo<span class="programFormat">TRKPT</span></h3>
+                <label class="programSelect"><input type="checkbox" class="programSelectCheckbox" data-program-id="ianygo" checked>加入打包</label>
+            </div>
+            <div class="programBlocks">
+            <div class="phantomItem">
+                <button class="programBtn" style="background:linear-gradient(135deg,#2e7d32,#66bb6a);" onclick="downloadProgramRoute('ianygo','fruit')">📍 iAnyGo 收果路線</button>
+                <textarea id="ianygoFruitOutput" class="phantomOutput programOutput" placeholder="輸入座標後，這裡會自動顯示 iAnyGo 收果 GPX 檔案完整內容" readonly></textarea>
+                <button class="phantomCopyBtn" onclick="copyPhantomOutput('ianygoFruitOutput')">📋 一鍵複製收果內容</button>
+            </div>
+            <div class="phantomItem">
+                <button class="programBtn" style="background:linear-gradient(135deg,#ad1457,#f06292);" onclick="downloadProgramRoute('ianygo','flower')">📍 iAnyGo 種花路線</button>
+                <textarea id="ianygoFlowerOutput" class="phantomOutput programOutput" placeholder="輸入座標後，這裡會自動顯示 iAnyGo 種花 GPX 檔案完整內容" readonly></textarea>
+                <button class="phantomCopyBtn" onclick="copyPhantomOutput('ianygoFlowerOutput')">📋 一鍵複製種花內容</button>
+            </div>
+            </div>
+        </section>
+        <section class="programCard" aria-label="藍色地圖 路線下載">
+            <div class="programHeader">
+                <h3 class="programTitle">🔵 藍色地圖<span class="programFormat">TRKPT+ELE</span></h3>
+                <label class="programSelect"><input type="checkbox" class="programSelectCheckbox" data-program-id="blue_map" checked>加入打包</label>
+            </div>
+            <div class="programBlocks">
+            <div class="phantomItem">
+                <button class="programBtn" style="background:linear-gradient(135deg,#0d47a1,#2196f3);" onclick="downloadProgramRoute('blue_map','fruit')">🔵 藍色地圖 收果路線</button>
+                <textarea id="blue_mapFruitOutput" class="phantomOutput programOutput" placeholder="輸入座標後，這裡會自動顯示 藍色地圖 收果 GPX 檔案完整內容" readonly></textarea>
+                <button class="phantomCopyBtn" onclick="copyPhantomOutput('blue_mapFruitOutput')">📋 一鍵複製收果內容</button>
+            </div>
+            <div class="phantomItem">
+                <button class="programBtn" style="background:linear-gradient(135deg,#006064,#00acc1);" onclick="downloadProgramRoute('blue_map','flower')">🔵 藍色地圖 種花路線</button>
+                <textarea id="blue_mapFlowerOutput" class="phantomOutput programOutput" placeholder="輸入座標後，這裡會自動顯示 藍色地圖 種花 GPX 檔案完整內容" readonly></textarea>
+                <button class="phantomCopyBtn" onclick="copyPhantomOutput('blue_mapFlowerOutput')">📋 一鍵複製種花內容</button>
+            </div>
+            </div>
+        </section>
+        <section class="programCard" aria-label="PoGoskill 路線下載">
+            <div class="programHeader">
+                <h3 class="programTitle">🎯 PoGoskill<span class="programFormat">TRKPT</span></h3>
+                <label class="programSelect"><input type="checkbox" class="programSelectCheckbox" data-program-id="pogoskill" checked>加入打包</label>
+            </div>
+            <div class="programBlocks">
+            <div class="phantomItem">
+                <button class="programBtn" style="background:linear-gradient(135deg,#ad1457,#ec407a);" onclick="downloadProgramRoute('pogoskill','fruit')">🎯 PoGoskill 收果路線</button>
+                <textarea id="pogoskillFruitOutput" class="phantomOutput programOutput" placeholder="輸入座標後，這裡會自動顯示 PoGoskill 收果 GPX 檔案完整內容" readonly></textarea>
+                <button class="phantomCopyBtn" onclick="copyPhantomOutput('pogoskillFruitOutput')">📋 一鍵複製收果內容</button>
+            </div>
+            <div class="phantomItem">
+                <button class="programBtn" style="background:linear-gradient(135deg,#6a1b9a,#ba68c8);" onclick="downloadProgramRoute('pogoskill','flower')">🎯 PoGoskill 種花路線</button>
+                <textarea id="pogoskillFlowerOutput" class="phantomOutput programOutput" placeholder="輸入座標後，這裡會自動顯示 PoGoskill 種花 GPX 檔案完整內容" readonly></textarea>
+                <button class="phantomCopyBtn" onclick="copyPhantomOutput('pogoskillFlowerOutput')">📋 一鍵複製種花內容</button>
+            </div>
+            </div>
+        </section>
+        <section class="programCard" aria-label="魅影 路線下載">
+            <div class="programHeader">
+                <h3 class="programTitle">🥷 魅影<span class="programFormat">WPT</span></h3>
+                <label class="programSelect"><input type="checkbox" class="programSelectCheckbox" data-program-id="meiying" checked>加入打包</label>
+            </div>
+            <div class="programBlocks">
+            <div class="phantomItem">
+                <button class="phantomFruitBtn" onclick="downloadProgramRoute('meiying','fruit')">🥷 魅影收果路線</button>
+                <textarea id="phantomFruitOutput" class="phantomOutput programOutput" placeholder="輸入座標後，這裡會自動顯示 魅影 收果 GPX 檔案完整內容" readonly></textarea>
+                <button class="phantomCopyBtn" onclick="copyPhantomOutput('phantomFruitOutput')">📋 一鍵複製收果內容</button>
+            </div>
+            <div class="phantomItem">
+                <button class="phantomFlowerBtn" onclick="downloadProgramRoute('meiying','flower')">🥷 魅影種花路線</button>
+                <textarea id="phantomFlowerOutput" class="phantomOutput programOutput" placeholder="輸入座標後，這裡會自動顯示 魅影 種花 GPX 檔案完整內容" readonly></textarea>
+                <button class="phantomCopyBtn" onclick="copyPhantomOutput('phantomFlowerOutput')">📋 一鍵複製種花內容</button>
+            </div>
+            </div>
+        </section>
+        <section class="programCard" aria-label="FakeGPS 路線下載">
+            <div class="programHeader">
+                <h3 class="programTitle">👻 FakeGPS<span class="programFormat">WPT</span></h3>
+                <label class="programSelect"><input type="checkbox" class="programSelectCheckbox" data-program-id="fake_gps" checked>加入打包</label>
+            </div>
+            <div class="programBlocks">
+            <div class="phantomItem">
+                <button class="programBtn" style="background:linear-gradient(135deg,#37474f,#78909c);" onclick="downloadProgramRoute('fake_gps','fruit')">👻 FakeGPS 收果路線</button>
+                <textarea id="fake_gpsFruitOutput" class="phantomOutput programOutput" placeholder="輸入座標後，這裡會自動顯示 FakeGPS 收果 GPX 檔案完整內容" readonly></textarea>
+                <button class="phantomCopyBtn" onclick="copyPhantomOutput('fake_gpsFruitOutput')">📋 一鍵複製收果內容</button>
+            </div>
+            <div class="phantomItem">
+                <button class="programBtn" style="background:linear-gradient(135deg,#00695c,#4db6ac);" onclick="downloadProgramRoute('fake_gps','flower')">👻 FakeGPS 種花路線</button>
+                <textarea id="fake_gpsFlowerOutput" class="phantomOutput programOutput" placeholder="輸入座標後，這裡會自動顯示 FakeGPS 種花 GPX 檔案完整內容" readonly></textarea>
+                <button class="phantomCopyBtn" onclick="copyPhantomOutput('fake_gpsFlowerOutput')">📋 一鍵複製種花內容</button>
+            </div>
+            </div>
+        </section>
+        <section class="programCard" aria-label="Lockito 路線下載">
+            <div class="programHeader">
+                <h3 class="programTitle">🔒 Lockito<span class="programFormat">Lockito v2</span></h3>
+                <label class="programSelect"><input type="checkbox" class="programSelectCheckbox" data-program-id="lockito" checked>加入打包</label>
+            </div>
+            <div class="programBlocks">
+            <div class="phantomItem">
+                <button class="programBtn" style="background:linear-gradient(135deg,#4e342e,#8d6e63);" onclick="downloadProgramRoute('lockito','fruit')">🔒 Lockito 收果路線</button>
+                <textarea id="lockitoFruitOutput" class="phantomOutput programOutput" placeholder="輸入座標後，這裡會自動顯示 Lockito 收果 GPX 檔案完整內容" readonly></textarea>
+                <button class="phantomCopyBtn" onclick="copyPhantomOutput('lockitoFruitOutput')">📋 一鍵複製收果內容</button>
+            </div>
+            <div class="phantomItem">
+                <button class="programBtn" style="background:linear-gradient(135deg,#33691e,#7cb342);" onclick="downloadProgramRoute('lockito','flower')">🔒 Lockito 種花路線</button>
+                <textarea id="lockitoFlowerOutput" class="phantomOutput programOutput" placeholder="輸入座標後，這裡會自動顯示 Lockito 種花 GPX 檔案完整內容" readonly></textarea>
+                <button class="phantomCopyBtn" onclick="copyPhantomOutput('lockitoFlowerOutput')">📋 一鍵複製種花內容</button>
+            </div>
+            </div>
+        </section>
     </div>
-
 </div>
 
 
@@ -1259,11 +1539,12 @@ background:#f2f8ff;
 <section class="seoIntro" aria-labelledby="seoIntroTitle">
     <h2 id="seoIntroTitle">免費皮克敏 GPX 路線產生器</h2>
     <p>柴狗路線生成器是一款提供皮克敏玩家使用的線上 GPX 路線工具，可輸入 GPS 座標或上傳 GPX 檔案，預覽路線並製作適合不同遊戲需求的路線檔案。</p>
-    <p>目前提供準確收果、隨機收果、種花路線、魅影收果與魅影種花等路線功能，也有刷盆掛機路線列表及多條 GPX 路線比較地圖。</p>
+    <p>目前提供準確收果、隨機收果、種花路線，以及 Easy GPS Mock、JoyStick、Flashman、iAnyGo、藍色地圖、PoGoskill、魅影、FakeGPS、Lockito 九種程式各自的收果與種花路線下載（可勾選打包 ZIP），也有刷盆掛機路線列表及多條 GPX 路線比較地圖。</p>
     <ul>
         <li>GPX 路線工具：上傳 GPX 檔或輸入 GPS 座標。</li>
         <li>皮克敏收果路線：產生準確收果與隨機收果 GPX。</li>
         <li>皮克敏種花路線：依照輸入點位產生種花路線。</li>
+        <li>九種程式路線下載：Easy GPS Mock、JoyStick、Flashman、iAnyGo、藍色地圖、PoGoskill、魅影、FakeGPS、Lockito，每種都有收果與種花 GPX，可一鍵全部打包。</li>
         <li>刷盆掛機路線：瀏覽及搜尋整理好的固定路線。</li>
         <li>地圖預覽與比較：查看 GPS 點位及比較多條 GPX 路線。</li>
     </ul>
@@ -3085,7 +3366,28 @@ let gpx=buildGPX(route,filename.replace(".gpx",""))
 downloadFile(filename,gpx)
 
 }
-/* 魅影路線共用產生器：預覽文字框與實際下載使用同一份 GPX 內容 */
+/* ===== 九種程式路線下載區 =====
+   每個程式都有「收果」與「種花」兩個區塊，點位邏輯與原本魅影一致：
+   - 收果：輸入座標（去重後）依序連線。
+   - 種花：每個中心點生成半徑 25 公尺八邊形（8 點＋重複第一點閉合），依序接續。
+   差別只在各程式的 GPX 包裝格式：
+   - Easy GPS Mock：rte / rtept
+   - JoyStick / iAnyGo / PoGoskill：trk / trkpt
+   - 藍色地圖：trk / trkpt，每點含 <ele>10.0</ele>
+   - Flashman / 魅影 / FakeGPS：wpt，點名 P1..Pn
+   - Lockito：trk / trkpt，含 lockito:accuracy / lockito:altitude 擴充
+*/
+const PROGRAM_VERSIONS = [
+    {id:"easy_gps_mock", name:"Easy GPS Mock", fileTag:"EasyGPSMock", format:"GPX / RTE"},
+    {id:"joystick", name:"JoyStick", fileTag:"JoyStick", format:"TRKPT"},
+    {id:"flashman", name:"Flashman", fileTag:"Flashman", format:"WPT"},
+    {id:"ianygo", name:"iAnyGo", fileTag:"iAnyGo", format:"TRKPT"},
+    {id:"blue_map", name:"藍色地圖", fileTag:"藍色地圖", format:"TRKPT+ELE"},
+    {id:"pogoskill", name:"PoGoskill", fileTag:"PoGoskill", format:"TRKPT"},
+    {id:"meiying", name:"魅影", fileTag:"魅影", format:"WPT"},
+    {id:"fake_gps", name:"FakeGPS", fileTag:"FakeGPS", format:"WPT"},
+    {id:"lockito", name:"Lockito", fileTag:"Lockito", format:"Lockito v2"}
+];
 
 function parsePhantomInput(){
     const rawText = document.getElementById("gps").value.trim();
@@ -3122,139 +3424,377 @@ function getPhantomDateTime(){
     return `${pad2(now.getMonth() + 1)}${pad2(now.getDate())}_${pad2(now.getHours())}${pad2(now.getMinutes())}`;
 }
 
-async function createPhantomFruitFile(){
-    const points = parsePhantomInput();
-
-    if(points.length === 0){
-        return null;
+/* 國家查詢快取：18 個檔案共用一次查詢，避免重複打 Nominatim */
+let programCountryCache = {key:null, value:null};
+async function getCountryCached(lat, lon){
+    const key = lat.toFixed(3) + "," + lon.toFixed(3);
+    if(programCountryCache.key === key && programCountryCache.value){
+        return programCountryCache.value;
     }
-
     let country = "未知地區";
     try {
-        country = await getCountry(points[0].lat, points[0].lon);
+        country = await getCountry(lat, lon);
     } catch(err) {
         console.error("國家查詢失敗：", err);
     }
-
-    const filename = `${country}${points.length}點魅影收果.gpx`;
-    const dateTime = getPhantomDateTime();
-    const coordinateLabel = `(${points[0].lat.toFixed(2)},${points[0].lon.toFixed(2)})`;
-    const metadataName = `收果版_${dateTime}_${coordinateLabel}`;
-
-    let gpx = '<?xml version="1.0" encoding="UTF-8"?>\n';
-    gpx += '<gpx version="1.1" creator="warmwind-gpx">\n';
-    gpx += `  <metadata><name>${metadataName}</name></metadata>\n`;
-
-    points.forEach((point, index) => {
-        gpx += `  <wpt lat="${point.lat}" lon="${point.lon}"><name>P${index + 1}</name></wpt>\n`;
-    });
-
-    gpx += '</gpx>';
-    return {filename, gpx};
+    programCountryCache = {key, value:country};
+    return country;
 }
 
-async function createPhantomFlowerFile(){
-    const centers = parsePhantomInput();
+function getCustomRouteName(){
+    const input = document.getElementById("customName");
+    return input ? input.value.trim() : "";
+}
 
-    if(centers.length === 0){
-        return null;
-    }
+function sanitizeProgramFileName(name){
+    const cleaned = String(name).replace(/[\/:*?"<>|\u0000-\u001F]/g, "_").trim().replace(/^\.+|\.+$/g, "").trim();
+    return cleaned || "路線";
+}
 
-    let country = "未知地區";
-    try {
-        country = await getCountry(centers[0].lat, centers[0].lon);
-    } catch(err) {
-        console.error("國家查詢失敗：", err);
-    }
-
-    const filename = `${country}${centers.length}點 魅影種花.gpx`;
+/* 種花點位：與原本魅影種花完全相同（25 公尺八邊形、閉合、依序接續） */
+function buildProgramFlowerPoints(centers){
     const radiusMeters = 25;
     const points = [];
-
-    // 每個輸入座標依序生成八邊形，最後重複第一個頂點以完成閉合。
     centers.forEach(center => {
         const ring = [];
-
         for(let i = 0; i < 8; i++){
-            const bearing = i * 45;
-            ring.push(calculateDestination(
-                center.lat,
-                center.lon,
-                bearing,
-                radiusMeters
-            ));
+            ring.push(calculateDestination(center.lat, center.lon, i * 45, radiusMeters));
         }
-
         ring.forEach(point => points.push(point));
         points.push(ring[0]);
     });
+    return points;
+}
+
+function escapeProgramXml(text){
+    return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function buildProgramGpx(program, points, metadataName){
+    const name = escapeProgramXml(metadataName);
+    const creator = program.id === "meiying" ? "warmwind-gpx" : "柴狗路線生成器";
+    let gpx = '<?xml version="1.0" encoding="UTF-8"?>\n';
+
+    if(program.id === "easy_gps_mock"){
+        gpx += `<gpx version="1.1" creator="${creator}" xmlns="http://www.topografix.com/GPX/1/1">\n`;
+        gpx += `  <rte>\n    <name>${name}</name>\n`;
+        points.forEach((point, index) => {
+            gpx += `    <rtept lat="${point.lat}" lon="${point.lon}"><name>P${index + 1}</name></rtept>\n`;
+        });
+        gpx += "  </rte>\n</gpx>";
+        return gpx;
+    }
+
+    if(program.id === "flashman" || program.id === "meiying" || program.id === "fake_gps"){
+        /* 魅影維持原本格式（無 xmlns）；Flashman / FakeGPS 補上標準 xmlns */
+        gpx += program.id === "meiying"
+            ? `<gpx version="1.1" creator="${creator}">\n`
+            : `<gpx version="1.1" creator="${creator}" xmlns="http://www.topografix.com/GPX/1/1">\n`;
+        gpx += `  <metadata><name>${name}</name></metadata>\n`;
+        points.forEach((point, index) => {
+            gpx += `  <wpt lat="${point.lat}" lon="${point.lon}"><name>P${index + 1}</name></wpt>\n`;
+        });
+        gpx += "</gpx>";
+        return gpx;
+    }
+
+    if(program.id === "lockito"){
+        gpx += `<gpx version="1.1" creator="${creator}" xmlns="http://www.topografix.com/GPX/1/1" xmlns:lockito="http://lockito-app.com/gpx/1/0">\n`;
+        gpx += `  <trk>\n    <name>${name}</name>\n    <trkseg>\n`;
+        points.forEach(point => {
+            gpx += `      <trkpt lat="${point.lat}" lon="${point.lon}"><extensions><lockito:accuracy>5.0</lockito:accuracy><lockito:altitude>10.0</lockito:altitude></extensions></trkpt>\n`;
+        });
+        gpx += "    </trkseg>\n  </trk>\n</gpx>";
+        return gpx;
+    }
+
+    /* JoyStick / iAnyGo / 藍色地圖 / PoGoskill */
+    gpx += `<gpx version="1.1" creator="${creator}" xmlns="http://www.topografix.com/GPX/1/1">\n`;
+    gpx += `  <trk>\n    <name>${name}</name>\n    <trkseg>\n`;
+    points.forEach(point => {
+        gpx += program.id === "blue_map"
+            ? `      <trkpt lat="${point.lat}" lon="${point.lon}"><ele>10.0</ele></trkpt>\n`
+            : `      <trkpt lat="${point.lat}" lon="${point.lon}"></trkpt>\n`;
+    });
+    gpx += "    </trkseg>\n  </trk>\n</gpx>";
+    return gpx;
+}
+
+/* 產生單一程式的收果（kind="fruit"）或種花（kind="flower"）檔案 */
+async function createProgramFile(programId, kind){
+    const program = PROGRAM_VERSIONS.find(item => item.id === programId);
+    if(!program) return null;
+
+    const centers = parsePhantomInput();
+    if(centers.length === 0) return null;
+
+    const country = await getCountryCached(centers[0].lat, centers[0].lon);
+    const custom = getCustomRouteName();
+    const baseName = sanitizeProgramFileName(custom || `${country}${centers.length}點`);
+    const kindLabel = kind === "flower" ? "種花" : "收果";
+    const points = kind === "flower" ? buildProgramFlowerPoints(centers) : centers;
+
+    /* 魅影在未填自定義檔名時，維持原本檔名；其餘程式用「名稱_程式_收果版/種花版」 */
+    let filename;
+    if(program.id === "meiying" && !custom){
+        filename = kind === "flower"
+            ? `${country}${centers.length}點 魅影種花.gpx`
+            : `${country}${centers.length}點魅影收果.gpx`;
+    }else{
+        filename = `${baseName}_${program.fileTag}_${kindLabel}版.gpx`;
+    }
 
     const dateTime = getPhantomDateTime();
     const coordinateLabel = `(${centers[0].lat.toFixed(2)},${centers[0].lon.toFixed(2)})`;
-    const metadataName = `繞圈版_${dateTime}_${coordinateLabel}`;
+    const metadataName = program.id === "meiying"
+        ? `${kind === "flower" ? "繞圈版" : "收果版"}_${dateTime}_${coordinateLabel}`
+        : `${program.fileTag}_${kindLabel}版_${dateTime}_${coordinateLabel}`;
 
-    let gpx = '<?xml version="1.0" encoding="UTF-8"?>\n';
-    gpx += '<gpx version="1.1" creator="warmwind-gpx">\n';
-    gpx += `  <metadata><name>${metadataName}</name></metadata>\n`;
+    return {filename, gpx:buildProgramGpx(program, points, metadataName), program, kind};
+}
 
-    points.forEach((point, index) => {
-        gpx += `  <wpt lat="${point.lat}" lon="${point.lon}"><name>P${index + 1}</name></wpt>\n`;
+async function createPhantomFruitFile(){
+    return createProgramFile("meiying", "fruit");
+}
+
+async function createPhantomFlowerFile(){
+    return createProgramFile("meiying", "flower");
+}
+
+function programOutputId(programId, kind){
+    if(programId === "meiying"){
+        return kind === "flower" ? "phantomFlowerOutput" : "phantomFruitOutput";
+    }
+    return programId + (kind === "flower" ? "FlowerOutput" : "FruitOutput");
+}
+
+/* 更新九種程式共 18 個預覽文字框（與實際下載同一份內容） */
+async function updateProgramTextBoxes(){
+    const centers = parsePhantomInput();
+    if(centers.length === 0){
+        PROGRAM_VERSIONS.forEach(program => {
+            ["fruit", "flower"].forEach(kind => {
+                const box = document.getElementById(programOutputId(program.id, kind));
+                if(box) box.value = "";
+            });
+        });
+        return;
+    }
+
+    /* 先查一次國家填入快取，後面 18 個檔案共用 */
+    await getCountryCached(centers[0].lat, centers[0].lon);
+
+    const jobs = [];
+    PROGRAM_VERSIONS.forEach(program => {
+        ["fruit", "flower"].forEach(kind => {
+            jobs.push(createProgramFile(program.id, kind).then(file => {
+                const box = document.getElementById(programOutputId(program.id, kind));
+                if(box) box.value = file ? file.gpx : "";
+            }));
+        });
+    });
+    await Promise.all(jobs);
+}
+
+/* 相容舊呼叫：上方預覽按鈕仍呼叫此名稱，現在一次更新全部程式 */
+async function updatePhantomTextBoxes(){
+    return updateProgramTextBoxes();
+}
+
+async function downloadProgramRoute(programId, kind){
+    const file = await createProgramFile(programId, kind);
+    if(!file){
+        alert("沒有找到有效的 GPS 座標，請檢查輸入內容！");
+        return;
+    }
+    const output = document.getElementById(programOutputId(programId, kind));
+    if(output) output.value = file.gpx;
+    downloadFile(file.filename, file.gpx);
+}
+
+async function downloadPhantomFruitRoute(){
+    return downloadProgramRoute("meiying", "fruit");
+}
+
+async function downloadPhantomFlowerRoute(){
+    return downloadProgramRoute("meiying", "flower");
+}
+
+/* ===== 勾選程式＋ZIP 打包（不需外部函式庫，store 模式） ===== */
+const PROGRAM_SELECTION_KEY = "shibaProgramSelectionV1";
+
+function getProgramCheckboxes(){
+    return Array.from(document.querySelectorAll(".programSelectCheckbox"));
+}
+
+function getSelectedProgramIds(){
+    return getProgramCheckboxes().filter(box => box.checked).map(box => box.dataset.programId);
+}
+
+function updateProgramSelectionSummary(){
+    const summary = document.getElementById("programSelectionSummary");
+    if(!summary) return;
+    const selected = getSelectedProgramIds().length;
+    summary.textContent = `已勾選 ${selected} / ${PROGRAM_VERSIONS.length} 個程式（打包含收果＋種花共 ${selected * 2} 個檔案）`;
+}
+
+function saveProgramSelection(){
+    try {
+        localStorage.setItem(PROGRAM_SELECTION_KEY, JSON.stringify(getSelectedProgramIds()));
+    } catch(err) { /* 無痕模式等情況忽略 */ }
+    updateProgramSelectionSummary();
+}
+
+function loadProgramSelection(){
+    let saved = null;
+    try {
+        saved = JSON.parse(localStorage.getItem(PROGRAM_SELECTION_KEY) || "null");
+    } catch(err) { saved = null; }
+    if(Array.isArray(saved)){
+        getProgramCheckboxes().forEach(box => {
+            box.checked = saved.includes(box.dataset.programId);
+        });
+    }
+    updateProgramSelectionSummary();
+}
+
+function setAllProgramsSelected(selected){
+    getProgramCheckboxes().forEach(box => { box.checked = selected; });
+    saveProgramSelection();
+}
+
+const PROGRAM_CRC_TABLE = (() => {
+    const table = new Int32Array(256);
+    for(let n = 0; n < 256; n++){
+        let c = n;
+        for(let k = 0; k < 8; k++){
+            c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        }
+        table[n] = c;
+    }
+    return table;
+})();
+
+function programCrc32(bytes){
+    let crc = 0xFFFFFFFF;
+    for(let i = 0; i < bytes.length; i++){
+        crc = PROGRAM_CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+    }
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+
+function createProgramZipBlob(files){
+    const encoder = new TextEncoder();
+    const now = new Date();
+    const dosTime = ((now.getHours() & 31) << 11) | ((now.getMinutes() & 63) << 5) | ((now.getSeconds() >> 1) & 31);
+    const dosDate = (((Math.max(now.getFullYear(), 1980) - 1980) & 127) << 9) | (((now.getMonth() + 1) & 15) << 5) | (now.getDate() & 31);
+    const chunks = [];
+    const central = [];
+    let offset = 0;
+
+    files.forEach(file => {
+        const nameBytes = encoder.encode(file.filename);
+        const dataBytes = encoder.encode(file.gpx);
+        const crc = programCrc32(dataBytes);
+
+        const local = new DataView(new ArrayBuffer(30));
+        local.setUint32(0, 0x04034B50, true);
+        local.setUint16(4, 20, true);
+        local.setUint16(6, 0x0800, true); /* UTF-8 檔名 */
+        local.setUint16(8, 0, true);      /* store，不壓縮 */
+        local.setUint16(10, dosTime, true);
+        local.setUint16(12, dosDate, true);
+        local.setUint32(14, crc, true);
+        local.setUint32(18, dataBytes.length, true);
+        local.setUint32(22, dataBytes.length, true);
+        local.setUint16(26, nameBytes.length, true);
+        local.setUint16(28, 0, true);
+        chunks.push(new Uint8Array(local.buffer), nameBytes, dataBytes);
+
+        const header = new DataView(new ArrayBuffer(46));
+        header.setUint32(0, 0x02014B50, true);
+        header.setUint16(4, 20, true);
+        header.setUint16(6, 20, true);
+        header.setUint16(8, 0x0800, true);
+        header.setUint16(10, 0, true);
+        header.setUint16(12, dosTime, true);
+        header.setUint16(14, dosDate, true);
+        header.setUint32(16, crc, true);
+        header.setUint32(20, dataBytes.length, true);
+        header.setUint32(24, dataBytes.length, true);
+        header.setUint16(28, nameBytes.length, true);
+        header.setUint32(42, offset, true);
+        central.push(new Uint8Array(header.buffer), nameBytes);
+
+        offset += 30 + nameBytes.length + dataBytes.length;
     });
 
-    gpx += '</gpx>';
-    return {filename, gpx};
+    const centralSize = central.reduce((sum, chunk) => sum + chunk.length, 0);
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054B50, true);
+    end.setUint16(8, files.length, true);
+    end.setUint16(10, files.length, true);
+    end.setUint32(12, centralSize, true);
+    end.setUint32(16, offset, true);
+
+    return new Blob([...chunks, ...central, new Uint8Array(end.buffer)], {type:"application/zip"});
 }
 
-async function updatePhantomTextBoxes(){
-    const fruitBox = document.getElementById("phantomFruitOutput");
-    const flowerBox = document.getElementById("phantomFlowerOutput");
-    if(!fruitBox || !flowerBox) return;
-
-    const points = parsePhantomInput();
-    if(points.length === 0){
-        fruitBox.value = "";
-        flowerBox.value = "";
-        return;
-    }
-
-    const [fruitFile, flowerFile] = await Promise.all([
-        createPhantomFruitFile(),
-        createPhantomFlowerFile()
-    ]);
-
-    fruitBox.value = fruitFile ? fruitFile.gpx : "";
-    flowerBox.value = flowerFile ? flowerFile.gpx : "";
+function downloadProgramBlob(filename, blob){
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/* 魅影收果路線下載 */
-async function downloadPhantomFruitRoute(){
-    const file = await createPhantomFruitFile();
-
-    if(!file){
+/* 打包下載：all=true 打包九種程式全部；all=false 只打包勾選的程式（皆含收果＋種花） */
+async function downloadProgramsZip(all){
+    const centers = parsePhantomInput();
+    if(centers.length === 0){
         alert("沒有找到有效的 GPS 座標，請檢查輸入內容！");
         return;
     }
-
-    const output = document.getElementById("phantomFruitOutput");
-    if(output) output.value = file.gpx;
-
-    downloadFile(file.filename, file.gpx);
-}
-
-/* 魅影種花路線下載 */
-async function downloadPhantomFlowerRoute(){
-    const file = await createPhantomFlowerFile();
-
-    if(!file){
-        alert("沒有找到有效的 GPS 座標，請檢查輸入內容！");
+    const programIds = all ? PROGRAM_VERSIONS.map(program => program.id) : getSelectedProgramIds();
+    if(programIds.length === 0){
+        alert("請先勾選至少一個程式，再下載已選 ZIP！");
         return;
     }
 
-    const output = document.getElementById("phantomFlowerOutput");
-    if(output) output.value = file.gpx;
+    await getCountryCached(centers[0].lat, centers[0].lon);
+    const files = [];
+    for(const programId of programIds){
+        files.push(await createProgramFile(programId, "fruit"));
+        files.push(await createProgramFile(programId, "flower"));
+    }
 
-    downloadFile(file.filename, file.gpx);
+    const country = await getCountryCached(centers[0].lat, centers[0].lon);
+    const baseName = sanitizeProgramFileName(getCustomRouteName() || `${country}${centers.length}點`);
+    const zipName = `${baseName}_${all ? "全部程式" : "已選程式"}_收果種花.zip`;
+    downloadProgramBlob(zipName, createProgramZipBlob(files.filter(Boolean)));
+    updateProgramTextBoxes();
 }
+
+/* 初始化：還原勾選、座標或自定義檔名變更時自動更新 18 個預覽框 */
+(function initProgramDownloadSection(){
+    loadProgramSelection();
+    getProgramCheckboxes().forEach(box => {
+        box.addEventListener("change", saveProgramSelection);
+    });
+
+    let updateTimer = null;
+    const scheduleUpdate = () => {
+        clearTimeout(updateTimer);
+        updateTimer = setTimeout(updateProgramTextBoxes, 600);
+    };
+    const gpsInput = document.getElementById("gps");
+    if(gpsInput) gpsInput.addEventListener("input", scheduleUpdate);
+    const customNameInput = document.getElementById("customName");
+    if(customNameInput) customNameInput.addEventListener("input", scheduleUpdate);
+})();
+/* ===== 九種程式路線下載區結束 ===== */
 
 /* 一鍵下載 收果 + 種花 */
 
