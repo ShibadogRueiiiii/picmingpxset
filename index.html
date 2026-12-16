@@ -1267,6 +1267,12 @@ border:3px solid black;
     font-size:13px;font-weight:800;white-space:nowrap;
 }
 #appTab .appBadge.light{background:#ffffff;color:#24364b;border:1.5px solid #b9d7f5;}
+#appTab a.appBadge{text-decoration:none;cursor:pointer;transition:transform .15s,box-shadow .15s,filter .15s;}
+#appTab a.appBadge:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(36,54,75,0.22);filter:brightness(1.05);}
+#appTab a.appBadge:active{transform:translateY(0);}
+#appTab a.appBadge:focus-visible{outline:3px solid #42a5f5;outline-offset:2px;}
+#appTab .appDownloadCard,#appTab .appSection{scroll-margin-top:96px;transition:box-shadow .35s;}
+#appTab .appJumpHighlight{box-shadow:0 0 0 3px #42a5f5,0 10px 26px rgba(21,101,192,0.28) !important;}
 #appTab .appDownloadCard{
     padding:22px 24px;margin:0 0 18px;box-sizing:border-box;text-align:center;
     background:#ffffff;border:1px solid #c9def4;border-radius:20px;
@@ -1737,17 +1743,17 @@ background:#f2f8ff;
             <h1 class="appName">ShiBaGPS 柴狗虛擬定位</h1>
             <p class="appSlogan">專為皮克敏玩家打造的虛擬定位程式：瞬移、路線自動移動、懸浮搖桿、步數寫入，還有 36 種蘑菇掃描，一支程式全部搞定。</p>
             <div class="appBadges">
-                <span class="appBadge">🤖 Android 版一鍵下載</span>
-                <span class="appBadge">🍎 iOS 版安裝檢核</span>
-                <span class="appBadge light">🍄 掃菇 36 種</span>
-                <span class="appBadge light">免登入・直接使用</span>
-                <span class="appBadge light">全繁體中文</span>
-                <span class="appBadge light">設定自動記住</span>
+                <a class="appBadge appBadgeLink" href="#shibaAndroidDownload">🤖 Android 版一鍵下載</a>
+                <a class="appBadge appBadgeLink" href="#shibaIos">🍎 iOS 版安裝檢核</a>
+                <a class="appBadge light appBadgeLink" href="#shibaScan">🍄 掃菇 36 種</a>
+                <a class="appBadge light appBadgeLink" href="#shibaFeatures">免登入・直接使用</a>
+                <a class="appBadge light appBadgeLink" href="#shibaFeatures">全繁體中文</a>
+                <a class="appBadge light appBadgeLink" href="#shibaFeatures">設定自動記住</a>
             </div>
         </div>
     </header>
 
-    <div class="appDownloadCard">
+    <div class="appDownloadCard" id="shibaAndroidDownload">
         <p class="shibaLatestVersion">正在查詢雲端最新版本…</p>
         <a class="shibaDownloadBtn" href="#">⬇️ 下載 ShiBaGPS Android 最新版</a>
         <div class="appInstallSteps">
@@ -1757,7 +1763,7 @@ background:#f2f8ff;
         </div>
     </div>
 
-    <section class="appSection">
+    <section class="appSection" id="shibaFeatures">
         <h2 class="appSectionTitle">✨ 為什麼選 ShiBaGPS？</h2>
         <p class="appSectionIntro">不用註冊、不用登入，打開就能用。所有選項與參數都會自動記住，下次開啟不用重新設定；權限沒開齊時，程式會直接告訴你缺哪一項、點了就跳到對應設定，新手也不會卡關。首頁內建說明指南，每項功能都有操作講解。</p>
         <div class="appFeatureGrid">
@@ -1773,7 +1779,7 @@ background:#f2f8ff;
         </div>
     </section>
 
-    <section class="appSection">
+    <section class="appSection" id="shibaScan">
         <h2 class="appSectionTitle">🍄 掃菇功能怎麼用</h2>
         <p class="appSectionIntro">掃菇會在鳥瞰畫面中自動辨識蘑菇：掃到的瞬間先記錄當下座標並截圖，再於背景二次確認種類。通過的標「已確認」，不確定的保留為「待人工確認」讓你自己判讀，不會直接丟掉。</p>
         <div class="appFlow">
@@ -1800,7 +1806,7 @@ background:#f2f8ff;
         </div>
     </section>
 
-    <section class="appSection">
+    <section class="appSection" id="shibaIos">
         <h2 class="appSectionTitle">🍎 iPhone 也有 ShiBaGPS</h2>
         <p class="appSectionIntro">iOS 版介面配置比照安卓版。第一次安裝需要電腦用 Sideloadly 安裝，之後照安裝檢核網站一步一步完成配對與隧道設定（新用戶使用 Clash Mi），檢核網站的下載按鈕永遠指向最新版，不用自己挑版本。</p>
         <a class="appIosBtn" href="https://shibadogrueiiiii.github.io/shibagps-ios-check/" target="_blank" rel="noopener">🍎 前往 iOS 版安裝檢核網站</a>
@@ -2020,6 +2026,21 @@ function loadShibaGpsLatest(forceRefresh){
  script.src=SHIBAGPS_SCRIPT_URL+(SHIBAGPS_SCRIPT_URL.includes("?")?"&":"?")+"callback="+encodeURIComponent(callbackName)+"&t="+Date.now();
  document.head.appendChild(script);
 }
+
+/* 頁首標籤按鈕：平滑捲到對應區塊並短暫亮起，不改網址列 */
+document.querySelectorAll(".appBadgeLink").forEach(function(link){
+ link.addEventListener("click",function(event){
+  const target=document.querySelector(link.getAttribute("href"));
+  if(!target) return;
+  event.preventDefault();
+  const reduceMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  target.scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"start"});
+  target.classList.remove("appJumpHighlight");
+  void target.offsetWidth;
+  target.classList.add("appJumpHighlight");
+  setTimeout(function(){target.classList.remove("appJumpHighlight");},1600);
+ });
+});
 
 /* 下載按鈕點擊：已查到最新版就直接下載；還沒查到先查詢，不讓用戶進雲端資料夾挑選 */
 document.querySelectorAll(".shibaDownloadBtn").forEach(function(btn){
