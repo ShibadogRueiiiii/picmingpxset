@@ -1418,17 +1418,11 @@ border:3px solid black;
 }
 
 /* ===== ShiBaGPS 操作介面預覽（手機框模擬） ===== */
-#appTab .appPreviewPlatform{display:flex;gap:8px;justify-content:center;margin:16px 0 4px;flex-wrap:wrap;}
-#appTab .appPreviewPlatformBtn{border:2px solid #b9d7f5;background:#fff;color:#385b7e;border-radius:999px;padding:9px 22px;font-size:15px;font-weight:900;cursor:pointer;transition:all .15s;}
-#appTab .appPreviewPlatformBtn:hover{transform:translateY(-1px);box-shadow:0 5px 12px rgba(36,54,75,.16);}
-#appTab .appPreviewPlatformBtn.active{background:#24364b;border-color:#24364b;color:#fff;}
+#appTab .appPreviewHighlight{color:#d32f2f;font-size:clamp(19px,2.6vw,24px);font-weight:900;line-height:1.5;margin:6px 0 2px;}
 #appTab .appPreviewLayout{display:flex;gap:30px;align-items:center;justify-content:center;margin:18px 0 4px;flex-wrap:wrap;}
 #appTab .appPhone{width:330px;max-width:92vw;flex:0 0 auto;background:#16324f;border-radius:44px;padding:12px;box-sizing:border-box;box-shadow:0 18px 42px rgba(22,50,79,.35);position:relative;transition:border-radius .2s;}
-#appTab .appPhone[data-platform="ios"]{border-radius:52px;background:#111;}
 #appTab .appPhoneNotch{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:96px;height:24px;background:#16324f;border-radius:0 0 16px 16px;z-index:5;transition:all .2s;}
-#appTab .appPhone[data-platform="ios"] .appPhoneNotch{top:22px;width:104px;height:28px;background:#111;border-radius:999px;}
 #appTab .appPhoneScreen{background:#e8f1fc;border-radius:34px;overflow:hidden;height:640px;display:flex;flex-direction:column;position:relative;color:#16324f;font-family:inherit;}
-#appTab .appPhone[data-platform="ios"] .appPhoneScreen{border-radius:42px;}
 #appTab .appPhoneStatus{display:flex;justify-content:space-between;padding:9px 22px 3px;font-size:12px;font-weight:800;color:#385b7e;}
 #appTab .appPreviewScreen{display:none;flex:1;padding:8px 14px 12px;box-sizing:border-box;overflow:hidden;}
 #appTab .appPreviewScreen.active{display:block;animation:appPreviewFade .25s ease;}
@@ -1866,13 +1860,10 @@ background:#f2f8ff;
 <!-- ShiBaGPS 操作介面預覽：手機框模擬，還沒安裝也能先看程式長相 -->
     <section class="appSection appPreviewSection" id="shibaPreview">
         <h2 class="appSectionTitle">📱 程式介面預覽</h2>
-        <p class="appSectionIntro">還沒安裝也沒關係，先在這裡逛一圈。點手機下方分頁就能切換畫面；Android 版與 iOS 版介面配置幾乎一樣，切換上方按鈕可以看兩種手機框的樣子。</p>
-        <div class="appPreviewPlatform" role="tablist" aria-label="預覽平台">
-            <button type="button" class="appPreviewPlatformBtn active" data-platform="android" onclick="setShibaPreviewPlatform('android',this)">🤖 Android 版</button>
-            <button type="button" class="appPreviewPlatformBtn" data-platform="ios" onclick="setShibaPreviewPlatform('ios',this)">🍎 iOS 版</button>
-        </div>
+        <p class="appSectionIntro">還沒安裝也沒關係，先在這裡逛一圈。點手機下方分頁就能切換畫面。</p>
+        <p class="appPreviewHighlight">Android 版與 iOS 版介面配置幾乎一樣，預覽以 Android 版為例。</p>
         <div class="appPreviewLayout">
-            <div class="appPhone" id="shibaPreviewPhone" data-platform="android">
+            <div class="appPhone" id="shibaPreviewPhone">
                 <div class="appPhoneNotch"></div>
                 <div class="appPhoneScreen">
                     <div class="appPhoneStatus"><span>9:41</span><span class="appPhoneStatusIcons">📶 🔋</span></div>
@@ -1974,7 +1965,7 @@ background:#f2f8ff;
                     <li>速度膠囊自訂 0.5–60 km/h</li>
                     <li>內建說明指南，新手照著做</li>
                 </ul>
-                <p class="appPreviewDisclaimer">※ 此為介面示意預覽，實際畫面以程式最新版為準；Android 與 iOS 配置幾乎相同。</p>
+                <p class="appPreviewDisclaimer">※ 此為介面示意預覽，實際畫面以程式最新版為準。</p>
             </div>
         </div>
     </section>
@@ -2298,13 +2289,6 @@ function switchShibaPreview(name,button){
  if(points) points.innerHTML=info.points.map(function(point){
   return "<li>"+point.replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</li>";
  }).join("");
-}
-function setShibaPreviewPlatform(platform,button){
- const phone=document.getElementById("shibaPreviewPhone");
- if(phone) phone.setAttribute("data-platform",platform==="ios"?"ios":"android");
- document.querySelectorAll(".appPreviewPlatformBtn").forEach(function(btn){
-  btn.classList.toggle("active",btn.getAttribute("data-platform")===platform);
- });
 }
 let purePointsData=[];
 // 部署 Apps Script 網頁應用程式後，將網址填入下方變數。
