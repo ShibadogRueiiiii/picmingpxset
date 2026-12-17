@@ -1509,11 +1509,28 @@ border:3px solid black;
  #appTab .appPhoneScreen{height:620px;}
  #appTab .appPreviewInfo{text-align:left;}
 }
+
+/* v12 統一標題漸層 */
+#generatorTab>header,#appTab .appHero,#fixedRoutesTab .fixedRoutesHero,#purePointsTab .pureHero{
+ background:linear-gradient(135deg,#ffffff 0%,#dbeafe 55%,#bfdbfe 100%)!important;
+ border:1px solid #c9def4!important;border-radius:24px!important;
+ box-shadow:0 6px 20px rgba(36,54,75,.12)!important;
+ padding:22px 28px!important;box-sizing:border-box!important;}
+#generatorTab>header{margin-top:18px!important;}
+#siteStats{position:fixed;top:14px;left:14px;z-index:2000;display:flex;align-items:center;gap:10px;
+ background:rgba(255,255,255,.92);border:1px solid #c9def4;border-radius:999px;padding:6px 12px;
+ box-shadow:0 3px 10px rgba(36,54,75,.12);font-size:13px;font-weight:800;color:#24364b}
+#siteStats img{height:20px;display:block}
+#onlineCount{display:none;align-items:center;gap:5px}
+#onlineCount .dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.2)}
+@media(max-width:700px){#siteStats{top:8px;left:8px;padding:4px 8px;font-size:12px}
+ #generatorTab>header,#appTab .appHero,#fixedRoutesTab .fixedRoutesHero,#purePointsTab .pureHero{padding:16px!important;border-radius:18px!important}}
 </style>
 </head>
 
 <body>
 
+<div id="siteStats" aria-label="網站人數"><img alt="瀏覽人數" src="https://visitor-badge.laobi.icu/badge?page_id=picmingpxset.vercel.app&left_text=%E7%80%8F%E8%A6%BD%E4%BA%BA%E6%95%B8&left_color=%2324364b&right_color=%232b7fff" onerror="this.style.display='none'"><span id="onlineCount"><span class="dot"></span>即時在線 <b id="onlineNum">1</b> 人</span></div>
 <div class="pageTabs" aria-label="網頁分頁">
     <button type="button" class="pageTabButton active" id="generatorTabButton" onclick="switchPageTab('generator')">生成器</button>
     <button type="button" class="pageTabButton" id="appTabButton" onclick="switchPageTab('app')">定位程式</button>
@@ -4764,6 +4781,24 @@ window.loadPurePoints=async function(){
 };
 })();
 
+</script>
+
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+(function(){try{
+ if(!window.mqtt)return;
+ var id='u'+Math.random().toString(36).slice(2)+Date.now().toString(36);
+ var seen={},topic='shibagps/picmingpxset/presence/v1';
+ var box=document.getElementById('onlineCount'),num=document.getElementById('onlineNum');
+ var client=mqtt.connect('wss://broker.hivemq.com:8884/mqtt',{clientId:'picming-'+id,connectTimeout:8000,reconnectPeriod:15000});
+ function render(){var now=Date.now(),n=0;for(var k in seen){if(now-seen[k]<35000)n++;else delete seen[k];}
+  if(n>0){num.textContent=n;box.style.display='inline-flex';}}
+ function beat(){seen[id]=Date.now();render();if(client.connected)client.publish(topic,id);}
+ client.on('connect',function(){client.subscribe(topic);beat();});
+ client.on('message',function(t,p){seen[p.toString()]=Date.now();render();});
+ client.on('error',function(){box.style.display='none';});
+ setInterval(beat,10000);setInterval(render,5000);
+}catch(e){}})();
 </script>
 </body>
 </html>
