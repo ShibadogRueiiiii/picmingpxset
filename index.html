@@ -1938,9 +1938,9 @@ background:#f2f8ff;
                         <p class="appPreviewNote">掛盆前記得確認逐步寫入與遊戲內腳印已開啟</p>
                     </div>
 
-                    <!-- 功能區 -->
+                    <!-- 掃菇區 -->
                     <div class="appPreviewScreen" data-screen="scan">
-                        <div class="appPreviewTopbar"><b>🍄 功能區</b><span>36 種</span></div>
+                        <div class="appPreviewTopbar"><b>🍄 掃菇區</b><span>36 種</span></div>
                         <div class="appPreviewScanMap">
                             <span class="appPreviewScanSquare"></span>
                             <span class="appPreviewMushroom" style="left:24%;top:30%">🍄</span>
@@ -1973,7 +1973,7 @@ background:#f2f8ff;
                         <button type="button" class="active" data-tab="home" onclick="switchShibaPreview('home',this)"><i>🏠</i>首頁</button>
                         <button type="button" data-tab="library" onclick="switchShibaPreview('library',this)"><i>📚</i>路徑庫</button>
                         <button type="button" data-tab="steps" onclick="switchShibaPreview('steps',this)"><i>👣</i>步數</button>
-                        <button type="button" data-tab="scan" onclick="switchShibaPreview('scan',this)"><i>🍄</i>功能區</button>
+                        <button type="button" data-tab="scan" onclick="switchShibaPreview('scan',this)"><i>🍄</i>掃菇區</button>
                         <button type="button" data-tab="settings" onclick="switchShibaPreview('settings',this)"><i>⚙️</i>設定</button>
                     </nav>
                 </div>
@@ -1996,7 +1996,7 @@ background:#f2f8ff;
         <p class="appSectionIntro">不用註冊、不用登入，打開就能用。所有選項與參數都會自動記住，下次開啟不用重新設定；權限沒開齊時，程式會直接告訴你缺哪一項、點了就跳到對應設定，新手也不會卡關。首頁內建說明指南，每項功能都有操作講解。</p>
         <div class="appFeatureGrid">
             <div class="appFeatureCard"><div class="appFeatureIcon">🚀</div><h3>一鍵瞬移＋地名搜尋</h3><p>地圖點一下或輸入座標，按「一鍵起飛」立刻到達；同一個輸入框也可以打城市、鄉鎮或國家地名（例如高雄市、鳳山區、日本東京）搜尋飛過去；欄位留空就飛到地圖紅色十字對準的位置。</p></div>
-            <div class="appFeatureCard"><div class="appFeatureIcon">💥</div><h3>柴狗炮台</h3><p>把人發射到定位點：在探險頁面找好目標、縮放地圖同時看到藍點與目標，到功能區按「柴狗炮台」執行變成圓形大炮懸浮窗，進遊戲點大炮輸入與目標的距離，從畫面中央拖曳箭頭線條對準（可超過目標），放開就點對點發射過去。</p></div>
+            <div class="appFeatureCard"><div class="appFeatureIcon">💥</div><h3>柴狗炮台</h3><p>把人發射到定位點：在探險頁面找好目標並看好距離、縮放地圖同時看到藍點與目標，打開懸浮窗點最上方橫列選單「💥 炮台」，輸入與目標的距離，在畫面任一點按住當起點（對準藍點）往目標拉線（可超過目標，線只決定方向），放開就點對點發射過去。懸浮窗上方橫列選單還可直接瞬移、換路線、掃菇，不用進程式。</p></div>
             <div class="appFeatureCard"><div class="appFeatureIcon">🍄</div><h3>掃菇 36 種</h3><p>全 36 種蘑菇六分類勾選，掃到瞬間記錄座標＋截圖，背景二次確認，分「已確認／待人工確認」，一鍵複製座標。</p></div>
             <div class="appFeatureCard"><div class="appFeatureIcon">🗺️</div><h3>首頁直接編路線</h3><p>點地圖加點、自動編號連線，拖曳排序、匯入 GPX（名稱用檔名）、貼上座標、最佳化最短路徑，編好直接執行。</p></div>
             <div class="appFeatureCard"><div class="appFeatureIcon">🕹️</div><h3>懸浮搖桿</h3><p>切換到遊戲裡也能用搖桿自由移動，速度可自訂（0.5–60 km/h），大小與透明度都能調整。</p></div>
@@ -2078,7 +2078,7 @@ background:#f2f8ff;
         <details class="appFaq"><summary>雲端新路線要自己下載匯入嗎？</summary><p>不用。開啟程式會自動檢查，有新的掛盆路線或純點座標就自動匯入路徑庫並歸入對應標籤、跳窗提醒；沒有新的完全不提醒。</p></details>
         <details class="appFaq"><summary>路線跑一半想暫時離開，怎麼接著跑？</summary><p>暫停、停止或變換路徑時選「存檔」，程式會記住跑到第幾點；下次按執行選「從存檔點位開始」就直接從那一點繼續，選「重新開始」則從第一點跑。</p></details>
         <details class="appFaq"><summary>匯入時提醒路徑已經匯入過是什麼意思？</summary><p>代表路徑庫裡已經有一條點位一模一樣的路徑（名稱不同也算）。選「重複匯入」會再匯入一份，選「取消」就不匯入；資料夾匯入還可以選「只匯入新路線」，重複的略過、新路線照常匯入歸標籤。</p></details>
-        <details class="appFaq"><summary>柴狗炮台怎麼用？</summary><p>先在遊戲探險頁面找好目標，兩指縮放地圖到同時看得到藍點（自己）和目標；到 ShiBaGPS「🧰 功能區」按「💥 柴狗炮台」執行，炮台會變成圓形大炮懸浮窗；進遊戲後點大炮，輸入探險頁面顯示的與目標距離（公尺，例如 2,032,762），從畫面中央往目標拖曳箭頭（可以超過目標對準，只有方向算數），放開就會發射滑行到定位點。</p></details>
+        <details class="appFaq"><summary>柴狗炮台怎麼用？</summary><p>先在遊戲探險頁面找好目標並看好距離，兩指縮放地圖到同時看得到藍點（自己）和目標；打開 ShiBaGPS 懸浮窗，點最上方橫列選單「💥 炮台」，輸入探險頁面顯示的與目標距離（公尺，例如 2,032,762），在畫面任一點按住當起點（對準藍點）往目標拉線（不用從正中間拉，可以超過目標對準，線只決定東西南北方向、距離以輸入為準），放開就會發射滑行到定位點。</p></details>
         <details class="appFaq"><summary>首頁可以搜尋城市或國家嗎？</summary><p>可以。首頁瞬移輸入框同一個欄位可打座標，也可打城市、鄉鎮或國家地名（例如高雄市、鳳山區、日本東京），按「一鍵起飛」搜尋；找到多個同名地點會跳清單讓你選。地名搜尋需要網路。</p></details>
         <details class="appFaq"><summary>步數功能需要什麼？</summary><p>需要裝置支援 Health Connect 並完成步數讀寫授權。授權後可在步數分頁調整步頻、開啟跟著路線逐步寫入，或快速增加步數。</p></details>
     </section>
