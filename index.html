@@ -4,26 +4,28 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>皮克敏路線產生器｜GPX 收果、種花與刷盆路線工具｜柴狗</title>
-<meta name="description" content="柴狗皮克敏路線產生器，提供免費 GPX 路線製作與地圖預覽，支援 GPS 座標輸入、準確收果、隨機收果、種花路線、九種虛擬定位程式（Easy GPS Mock、JoyStick、Flashman、iAnyGo、藍色地圖、PoGoskill、魅影、FakeGPS、Lockito）收果與種花路線及刷盆掛機路線，方便皮克敏玩家建立與比較路線。">
+<title>柴狗路線生成器｜皮克敏 GPX 收果、種花與刷盆路線工具</title>
+<meta name="description" content="柴狗路線生成器是皮克敏玩家使用的免費 GPX 路線製作與地圖預覽，支援 GPS 座標輸入、準確收果、隨機收果、種花路線、九種虛擬定位程式（Easy GPS Mock、JoyStick、Flashman、iAnyGo、藍色地圖、PoGoskill、魅影、FakeGPS、Lockito）收果與種花路線及刷盆掛機路線，方便皮克敏玩家建立與比較路線。">
 <meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="author" content="柴魚片狗罐頭">
 <link rel="canonical" href="https://picmingpxset.vercel.app/">
 <meta name="theme-color" content="#eaf4ff">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="zh_TW">
 <meta property="og:site_name" content="柴狗路線生成器">
-<meta property="og:title" content="皮克敏路線產生器｜GPX 收果、種花與刷盆路線工具｜柴狗">
+<meta property="og:title" content="柴狗路線生成器｜皮克敏 GPX 收果、種花與刷盆路線工具">
 <meta property="og:description" content="免費製作皮克敏 GPX 路線，支援收果、種花、九種虛擬定位程式路線下載、刷盆路線與地圖預覽。">
 <meta property="og:url" content="https://picmingpxset.vercel.app/">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="皮克敏路線產生器｜柴狗">
+<meta name="twitter:title" content="柴狗路線生成器｜皮克敏 GPX 路線工具">
 <meta name="twitter:description" content="免費製作皮克敏 GPX 路線，支援收果、種花、九種虛擬定位程式路線下載、刷盆路線與地圖預覽。">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  "name": "柴狗皮克敏路線產生器",
-  "alternateName": "柴狗路線生成器",
+  "name": "柴狗路線生成器",
+  "alternateName": "皮克敏路線產生器",
+  "creator": {"@type": "Person", "name": "柴魚片狗罐頭"},
   "url": "https://picmingpxset.vercel.app/",
   "description": "提供皮克敏玩家使用的 GPX 路線工具，支援 GPS 座標輸入、收果路線、種花路線、九種虛擬定位程式路線下載、刷盆掛機路線及地圖預覽。",
   "applicationCategory": "UtilitiesApplication",
@@ -1529,6 +1531,10 @@ border:3px solid black;
 /* v17 走動人物（腿腳完整修復版） */
 #fixedRoutesTab .addRouteHeroImage{width:62px!important;height:175px!important;flex:0 0 62px!important;object-fit:contain!important}
 @media(max-width:800px){#fixedRoutesTab .addRouteHeroImage{width:44px!important;height:124px!important;flex-basis:44px!important}}
+
+/* v20 創作者署名 */
+.headerCreator{margin:10px 0 0;font-size:17px;line-height:1.5;font-weight:800;color:#385b7e}
+@media(max-width:800px){.headerCreator{font-size:15px;margin-top:8px}}
 </style>
 </head>
 
@@ -1551,6 +1557,7 @@ border:3px solid black;
         <div class="headerTextBlock">
             <h1 class="headerTitle">柴狗路線生成器</h1>
             <p class="headerSubtitle">產生的路線檔案支援 Easy GPS Mock、JoyStick、Flashman、iAnyGo、藍色地圖、PoGoskill、魅影、FakeGPS、Lockito 九種程式，下方每個程式都有收果與種花檔案供下載</p>
+            <p class="headerCreator">創作者：柴魚片狗罐頭</p>
         </div>
     </div>
 </header>
