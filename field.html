@@ -30,6 +30,18 @@ dialog label{display:block;margin:12px 0 4px;font-weight:700}dialog input,dialog
 #userBar{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:8px;font-size:14px}
 #userBar button{border:0;border-radius:999px;padding:6px 14px;background:#fff;color:#1565d8;font-weight:700;cursor:pointer}
 footer{text-align:center;color:#678;font-size:13px;padding:22px}
+#routeSearchBox{margin-top:12px;background:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 1px 6px rgba(0,0,0,.06)}
+#routeSearchBox label{display:block;font-weight:800;margin-bottom:6px}
+#routeSearch{width:100%;padding:11px 12px;font-size:16px;border:1px solid #bbb;border-radius:10px}
+#searchHint{font-size:13px;color:#567;margin-top:6px}
+.colorRow{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.colorBtn{border:2px solid #d1d5db;background:#f8fafc;border-radius:999px;padding:7px 11px;font-size:15px;cursor:pointer}
+.colorBtn.on{border-color:#1565d8;background:#dbeafe;font-weight:800}
+.flowerGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:7px;max-height:240px;overflow-y:auto;margin-top:8px;padding:2px}
+.flowerBtn{border:1px solid #d1d5db;background:#fff;border-radius:10px;padding:9px 5px;font-size:15px;cursor:pointer;word-break:break-all}
+.flowerBtn.on{background:#1565d8;color:#fff;border-color:#1565d8;font-weight:800}
+#flowerPicked{margin-top:8px;font-size:15px;color:#1565d8;font-weight:700;min-height:20px}
+dialog{max-height:92vh;overflow-y:auto}
 </style></head><body>
 <div id="authBox"><div id="authCard">
 <h2>🐶 柴狗田地登記</h2><p style="margin:0;color:#567">請用 ShiBaGPS 帳號密碼登入</p>
@@ -46,16 +58,17 @@ footer{text-align:center;color:#678;font-size:13px;padding:22px}
  <div id="mapBox"><div id="mapTitle">🗺️ 全部路徑預覽地圖（印度孟買 102 條）</div><canvas id="map"></canvas><div id="mapHint">綠＝還沒被種走　黃＝正在種　紅＝已被種走｜可拖動、雙指或滾輪縮放，點路徑可登記</div></div>
  <div class="tabs" id="tabs"></div>
  <div class="legend"><span><i class="dot" style="background:#58c96b"></i>綠色＝還沒被種走</span><span><i class="dot" style="background:#f5c542"></i>黃色＝正在種</span><span><i class="dot" style="background:#ef6464"></i>紅色＝已被種走</span><span id="count"></span></div>
+ <div id="routeSearchBox"><label for="routeSearch">🔍 搜尋路徑</label><input id="routeSearch" type="search" placeholder="輸入路徑名稱快速找到，例如：印79、94、108收" autocomplete="off"><div id="searchHint"></div></div>
  <div id="status">載入中…</div>
  <div class="grid" id="grid"></div>
 </div>
 <dialog id="dlg"><h2 id="dlgTitle" style="margin:0"></h2>
  <label>你的名字</label><input id="fUser" placeholder="例如：柴柴">
- <label>種什麼花</label><input id="fFlower" placeholder="例如：紅色玫瑰">
+ <label>種什麼花（先選顏色，再選花種）</label><div class="colorRow" id="flowerColors"></div><div class="flowerGrid" id="flowerGrid"></div><div id="flowerPicked"></div>
  <label>狀態</label><select id="fState"><option value="busy">🟡 正在種（預留）</option><option value="done">🔴 已種完</option><option value="free">🟢 取消登記（變回未種）</option></select>
  <div class="row"><button class="ghost" onclick="dlg.close()">取消</button><button class="primary" id="saveBtn">登記</button></div>
 </dialog>
-<footer>ShiBaGPS 田地登記 v3｜點任一區塊即可登記</footer>
+<footer>ShiBaGPS 田地登記 v5｜點任一區塊即可登記</footer>
 <script>
 // 後端 Apps Script 網址（部署後填入，見 AppsScript部署步驟-v1.txt）；空白時為本機示範模式
 const API_URL="";
@@ -65,19 +78,50 @@ const $=id=>document.getElementById(id), dlg=$("dlg");
 function key(r){return cat.id+"|"+r}
 function renderTabs(){$("tabs").innerHTML=CATEGORIES.map(c=>`<button class="tab ${c===cat?'on':''}" onclick="pickCat('${c.id}')">${c.name}（${c.routes.length}）</button>`).join("")}
 function pickCat(id){cat=CATEGORIES.find(c=>c.id===id);renderTabs();render()}
+function routeQuery(){return ($("routeSearch").value||"").trim().toLowerCase()}
+function routeMatches(r){const q=routeQuery();if(!q)return true;const rec=records[key(r)]||{};
+ return (r+" "+(rec.user||"")+" "+(rec.flower||"")).toLowerCase().includes(q)}
 function render(){
- let n={free:0,busy:0,done:0};
- $("grid").innerHTML=cat.routes.map(r=>{const rec=records[key(r)]||{};const st=rec.state||"free";n[st]++;
+ let n={free:0,busy:0,done:0};const shown=cat.routes.filter(routeMatches);
+ cat.routes.forEach(r=>{n[(records[key(r)]||{}).state||"free"]++});
+ $("grid").innerHTML=shown.length?shown.map(r=>{const rec=records[key(r)]||{};const st=rec.state||"free";
   const sub=st==="free"?"還沒被種走":`${rec.user||""}${rec.flower?"・"+rec.flower:""}${rec.time?"<br>"+rec.time:""}`;
-  return `<div class="card ${st}" onclick="openDlg('${r.replace(/'/g,"\\'")}')"><b>${r}</b><span>${sub}</span></div>`}).join("");
+  return `<div class="card ${st}" onclick="openDlg('${r.replace(/'/g,"\\'")}')"><b>${r}</b><span>${sub}</span></div>`}).join("")
+  :`<div style="grid-column:1/-1;background:#fff;border-radius:12px;padding:18px;text-align:center;color:#567">找不到符合「${routeQuery()}」的路徑，換個關鍵字試試。</div>`;
+ const q=routeQuery();$("searchHint").textContent=q?`找到 ${shown.length} 條符合的路徑（地圖上不符合的路徑會變淡）`:"可輸入編號或名稱篩選下方路徑按鈕，清空即顯示全部。";
  drawMap();$("count").textContent=`共 ${cat.routes.length} 條｜未種 ${n.free}・正在種 ${n.busy}・已種走 ${n.done}`;
 }
+$("routeSearch").addEventListener("input",render);
+
+const FLOWERS_BY_COLOR={"白色": ["一般花瓣", "天竺葵", "鼠尾草", "雞冠花", "櫻花", "菊花", "鐵線蓮", "銀蓮花", "風鈴草", "九重葛", "山茶花", "彼岸花", "鈴蘭", "大波斯菊", "兔耳花", "美人蕉", "油菜花", "康乃馨", "嘉德麗雅蘭", "大理花", "石竹", "曇花", "勿忘草", "小蒼蘭", "龍膽", "聖誕玫瑰", "扶桑花", "水仙花", "睡蓮", "三色堇", "牡丹", "風信子", "繡球花", "鳶尾花", "百合", "矮牽牛", "梅花", "雞蛋花", "聖誕紅", "洋桔梗", "萬壽菊", "牽牛花", "蝴蝶蘭", "玫瑰", "週年紀念玫瑰", "金魚草", "雪花蓮", "天堂鳥", "豌豆花", "薊花", "鸚鵡鬱金香", "酢漿草"], "黃色": ["一般花瓣", "天竺葵", "鼠尾草", "鸚鵡鬱金香", "雞冠花", "菊花", "鐵線蓮", "彼岸花", "銀蓮花", "九重葛", "海芋", "山茶花", "大波斯菊", "大理花", "曇花", "勿忘草", "美人蕉", "油菜花", "康乃馨", "嘉德麗雅蘭", "小蒼蘭", "聖誕玫瑰", "扶桑花", "風信子", "鳶尾花", "百合", "洋桔梗", "萬壽菊", "雞蛋花", "聖誕紅", "櫻草花", "玫瑰", "牽牛花", "蝴蝶蘭", "水仙花", "睡蓮", "週年紀念玫瑰", "金魚草", "雪花蓮", "天堂鳥", "三色堇", "牡丹", "矮牽牛", "梅花", "向日葵", "豌豆花", "薊花", "鬱金香", "酢漿草"], "紅色": ["一般花瓣", "天竺葵", "鼠尾草", "雞冠花", "菊花", "鐵線蓮", "彼岸花", "銀蓮花", "風鈴草", "九重葛", "海芋", "鈴蘭", "大波斯菊", "兔耳花", "大理花", "山茶花", "美人蕉", "康乃馨", "嘉德麗雅蘭", "石竹", "曇花", "勿忘草", "小蒼蘭", "龍膽", "聖誕玫瑰", "扶桑花", "風信子", "三色堇", "牡丹", "矮牽牛", "梅花", "繡球花", "鳶尾花", "百合", "洋桔梗", "雞蛋花", "聖誕紅", "櫻草花", "玫瑰", "萬壽菊", "牽牛花", "蝴蝶蘭", "睡蓮", "週年紀念玫瑰", "金魚草", "雪花蓮", "天堂鳥", "豌豆花", "薊花", "鬱金香", "鸚鵡鬱金香", "酢漿草"], "藍色": ["一般花瓣", "天竺葵", "鼠尾草", "雞冠花", "菊花", "鐵線蓮", "兔耳花", "銀蓮花", "風鈴草", "九重葛", "海芋", "大理花", "石竹", "曇花", "勿忘草", "山茶花", "油菜花", "康乃馨", "嘉德麗雅蘭", "小蒼蘭", "龍膽", "聖誕玫瑰", "扶桑花", "風信子", "繡球花", "鳶尾花", "洋桔梗", "櫻草花", "玫瑰", "週年紀念玫瑰", "金魚草", "牽牛花", "蝴蝶蘭", "粉蝶花", "睡蓮", "豌豆花", "薊花", "鬱金香", "鸚鵡鬱金香", "三色堇", "牡丹", "矮牽牛", "聖誕紅", "酢漿草"]};
+const FLOWER_COLORS=["不限色","白色","黃色","紅色","藍色"];
+const COLOR_DOT={"不限色":"🌈","白色":"⚪","黃色":"🟡","紅色":"🔴","藍色":"🔵"};
+let pickedColor="不限色",pickedFlower="";
+function flowersFor(color){return color==="不限色"?[...new Set(Object.values(FLOWERS_BY_COLOR).flat())]:FLOWERS_BY_COLOR[color]}
+function flowerDisplay(color,flower){if(!flower)return "";
+ if(color==="不限色")return "不限色"+flower;
+ if((color==="白色"&&flower==="櫻花")||(color==="黃色"&&flower==="向日葵")||(color==="紅色"&&flower==="梅花")||(color==="藍色"&&flower==="粉蝶花"))return flower;
+ return color+flower}
+function renderFlowerPicker(){
+ $("flowerColors").innerHTML=FLOWER_COLORS.map(c=>`<button type="button" class="colorBtn ${c===pickedColor?'on':''}" onclick="pickFlowerColor('${c}')">${COLOR_DOT[c]} ${c}</button>`).join("");
+ $("flowerGrid").innerHTML=flowersFor(pickedColor).map(f=>`<button type="button" class="flowerBtn ${f===pickedFlower?'on':''}" onclick="pickFlower('${f}')">${f}</button>`).join("");
+ $("flowerPicked").textContent=pickedFlower?("已選："+flowerDisplay(pickedColor,pickedFlower)):"尚未選擇花種";
+}
+function pickFlowerColor(c){pickedColor=c;if(pickedFlower&&!flowersFor(c).includes(pickedFlower))pickedFlower="";renderFlowerPicker()}
+function pickFlower(f){pickedFlower=f;renderFlowerPicker()}
+function parseFlower(text){text=(text||"").trim();pickedColor="不限色";pickedFlower="";
+ if(!text)return;
+ for(const c of ["白色","黃色","紅色","藍色"])if(text.startsWith(c)&&FLOWERS_BY_COLOR[c].includes(text.slice(2))){pickedColor=c;pickedFlower=text.slice(2);return}
+ if(text.startsWith("不限色")){const f=text.slice(3);if(flowersFor("不限色").includes(f)){pickedFlower=f;return}}
+ for(const c of ["白色","黃色","紅色","藍色"])if(FLOWERS_BY_COLOR[c].includes(text)){pickedColor=c;pickedFlower=text;return}
+ pickedFlower=text}
 function openDlg(r){current=r;$("dlgTitle").textContent=cat.name+"｜"+r;
  const rec=records[key(r)]||{};$("fUser").value=rec.user||(authUser&&authUser.identity)||localStorage.getItem("fieldUser")||"";
- $("fFlower").value=rec.flower||"";$("fState").value=rec.state==="done"?"done":"busy";dlg.showModal()}
+ parseFlower(rec.flower||"");renderFlowerPicker();$("fState").value=rec.state==="done"?"done":"busy";dlg.showModal()}
 $("saveBtn").onclick=async()=>{
- const user=$("fUser").value.trim(),flower=$("fFlower").value.trim(),state=$("fState").value;
+ const user=$("fUser").value.trim(),flower=flowerDisplay(pickedColor,pickedFlower),state=$("fState").value;
  if(state!=="free"&&!user){alert("請填你的名字");return}
+ if(state!=="free"&&!pickedFlower){alert("請先選顏色，再選種什麼花");return}
  localStorage.setItem("fieldUser",user);
  const rec={category:cat.id,route:current,state,user,flower,time:new Date().toLocaleString("zh-TW",{hour12:false})};
  records[key(current)]=state==="free"?{}:rec;render();dlg.close();
@@ -111,9 +155,9 @@ function drawMap(){const c=$("map");if(!c)return;if(!view)fitMap();const ctx=c.g
  ctx.strokeStyle="rgba(90,130,90,.18)";ctx.lineWidth=1;
  for(let i=1;i<8;i++){ctx.beginPath();ctx.moveTo(view.w*i/8,0);ctx.lineTo(view.w*i/8,view.h);ctx.stroke();ctx.beginPath();ctx.moveTo(0,view.h*i/8);ctx.lineTo(view.w,view.h*i/8);ctx.stroke()}
  for(const name of cat.routes){const pts=ROUTE_POINTS[name];if(!pts)continue;const st=(records[key(name)]||{}).state||"free";
-  ctx.strokeStyle=COLORS[st];ctx.lineWidth=st==="free"?2:3;ctx.lineJoin="round";ctx.beginPath();
+  ctx.globalAlpha=routeMatches(name)?1:.12;ctx.strokeStyle=COLORS[st];ctx.lineWidth=st==="free"?2:3;ctx.lineJoin="round";ctx.beginPath();
   pts.forEach((p,i)=>{const [x,y]=xy(p);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();
-  const mid=pts[Math.floor(pts.length/2)],[mx,my]=xy(mid);ctx.fillStyle=COLORS[st];ctx.beginPath();ctx.arc(mx,my,2.5,0,7);ctx.fill();}
+  const mid=pts[Math.floor(pts.length/2)],[mx,my]=xy(mid);ctx.fillStyle=COLORS[st];ctx.beginPath();ctx.arc(mx,my,2.5,0,7);ctx.fill();ctx.globalAlpha=1;}
 }
 function segDist(px,py,a,b){const [ax,ay]=xy(a),[bx,by]=xy(b),dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy||1;let t=((px-ax)*dx+(py-ay)*dy)/L;t=Math.max(0,Math.min(1,t));return Math.hypot(px-(ax+t*dx),py-(ay+t*dy))}
 function mapPick(e){const r=$("map").getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;let best=null,bd=18;
