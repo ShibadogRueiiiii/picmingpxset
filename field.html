@@ -22,9 +22,26 @@ dialog label{display:block;margin:12px 0 4px;font-weight:700}dialog input,dialog
 #mapBox{background:#fff;border-radius:14px;padding:10px;margin:10px 0;box-shadow:0 1px 6px rgba(0,0,0,.08)}
 #mapTitle{font-weight:800;font-size:18px;margin:2px 4px 8px}#map{width:100%;height:min(62vh,560px);display:block;border-radius:10px;background:#eef6ee;touch-action:none;cursor:grab}
 #mapHint{font-size:13px;color:#567;margin:7px 4px 2px}
+#authBox{position:fixed;inset:0;background:#f4f7fb;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+#authCard{background:#fff;border-radius:16px;padding:24px;width:min(92vw,400px);box-shadow:0 4px 24px rgba(0,0,0,.12)}
+#authCard h2{margin:0 0 4px}#authCard label{display:block;margin:12px 0 4px;font-weight:700}
+#authCard input{width:100%;padding:11px;font-size:16px;border:1px solid #bbb;border-radius:10px}
+#authMsg{color:#b91c1c;font-size:14px;min-height:20px;margin-top:10px}
+#userBar{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:8px;font-size:14px}
+#userBar button{border:0;border-radius:999px;padding:6px 14px;background:#fff;color:#1565d8;font-weight:700;cursor:pointer}
 footer{text-align:center;color:#678;font-size:13px;padding:22px}
 </style></head><body>
-<header><h1>🐶 柴狗田地登記</h1><p>登記使用了哪一塊田、種了什麼花，狀態即時更新</p></header>
+<div id="authBox"><div id="authCard">
+<h2>🐶 柴狗田地登記</h2><p style="margin:0;color:#567">請用 ShiBaGPS 帳號密碼登入</p>
+<label>帳號</label><input id="aAccount" autocomplete="username">
+<label>密碼</label><input id="aPassword" type="password" autocomplete="current-password">
+<div id="regFields" style="display:none"><label>身分／名字</label><input id="aIdentity" placeholder="例如：柴柴"></div>
+<div id="authMsg"></div>
+<div class="row"><button class="primary" id="loginBtn">登入</button></div>
+<div class="row"><button class="ghost" id="regToggle">📝 註冊帳號</button></div>
+<p style="font-size:13px;color:#678">註冊後待管理員核准，核准後即可登入（與 ShiBaGPS 共用同一帳號）。</p>
+</div></div>
+<header><h1>🐶 柴狗田地登記</h1><p>登記使用了哪一塊田、種了什麼花，狀態即時更新</p><div id="userBar" style="display:none"><span id="who"></span><button id="logoutBtn">登出</button></div></header>
 <div class="wrap">
  <div id="mapBox"><div id="mapTitle">🗺️ 全部路徑預覽地圖（印度孟買 102 條）</div><canvas id="map"></canvas><div id="mapHint">綠＝還沒被種走　黃＝正在種　紅＝已被種走｜可拖動、雙指或滾輪縮放，點路徑可登記</div></div>
  <div class="tabs" id="tabs"></div>
@@ -38,7 +55,7 @@ footer{text-align:center;color:#678;font-size:13px;padding:22px}
  <label>狀態</label><select id="fState"><option value="busy">🟡 正在種（預留）</option><option value="done">🔴 已種完</option><option value="free">🟢 取消登記（變回未種）</option></select>
  <div class="row"><button class="ghost" onclick="dlg.close()">取消</button><button class="primary" id="saveBtn">登記</button></div>
 </dialog>
-<footer>ShiBaGPS 田地登記 v2｜點任一區塊即可登記</footer>
+<footer>ShiBaGPS 田地登記 v3｜點任一區塊即可登記</footer>
 <script>
 // 後端 Apps Script 網址（部署後填入，見 AppsScript部署步驟-v1.txt）；空白時為本機示範模式
 const API_URL="";
@@ -56,7 +73,7 @@ function render(){
  drawMap();$("count").textContent=`共 ${cat.routes.length} 條｜未種 ${n.free}・正在種 ${n.busy}・已種走 ${n.done}`;
 }
 function openDlg(r){current=r;$("dlgTitle").textContent=cat.name+"｜"+r;
- const rec=records[key(r)]||{};$("fUser").value=rec.user||localStorage.getItem("fieldUser")||"";
+ const rec=records[key(r)]||{};$("fUser").value=rec.user||(authUser&&authUser.identity)||localStorage.getItem("fieldUser")||"";
  $("fFlower").value=rec.flower||"";$("fState").value=rec.state==="done"?"done":"busy";dlg.showModal()}
 $("saveBtn").onclick=async()=>{
  const user=$("fUser").value.trim(),flower=$("fFlower").value.trim(),state=$("fState").value;
@@ -115,5 +132,26 @@ function mapPick(e){const r=$("map").getBoundingClientRect(),px=e.clientX-r.left
  addEventListener("resize",()=>{view=null;drawMap()});
 })();
 
-renderTabs();load();setInterval(load,15000);
+
+const AUTH_URL="https://script.google.com/macros/s/AKfycbxmiYwO5JVGNwZN2PlfJsbM3TY9Up5M7tOU1grrLvNjsqawsRPntRk_4tbcWZj6ALxo/exec";
+let authUser=JSON.parse(localStorage.getItem("fieldAuth")||"null");
+async function hashPw(account,password){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("shibagps-hidden-v1:"+account.trim()+":"+password.trim()));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function authPost(params){const r=await fetch(AUTH_URL,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:new URLSearchParams(params)});return r.json()}
+function showAuth(){$("authBox").style.display=authUser?"none":"flex";$("userBar").style.display=authUser?"flex":"none";if(authUser)$("who").textContent="👤 "+(authUser.identity||authUser.account)}
+let regMode=false;
+$("regToggle").onclick=()=>{regMode=!regMode;$("regFields").style.display=regMode?"block":"none";$("loginBtn").textContent=regMode?"送出註冊申請":"登入";$("regToggle").textContent=regMode?"返回登入":"📝 註冊帳號";$("authMsg").textContent=""};
+$("loginBtn").onclick=async()=>{const account=$("aAccount").value.trim(),password=$("aPassword").value;
+ if(!account||!password){$("authMsg").textContent="請填帳號與密碼";return}
+ $("loginBtn").disabled=true;$("authMsg").textContent="處理中…";
+ try{const hash=await hashPw(account,password);
+  if(regMode){const identity=$("aIdentity").value.trim();if(!identity){$("authMsg").textContent="請填身分／名字";return}
+   const d=await authPost({action:"register",identity,account,hash});
+   $("authMsg").textContent=d.ok?"申請已送出，待管理員核准後即可登入。":(d.error||"申請失敗");}
+  else{const d=await authPost({action:"login",account,hash});
+   if(d.ok){authUser={account,identity:d.identity||account};localStorage.setItem("fieldAuth",JSON.stringify(authUser));localStorage.setItem("fieldUser",authUser.identity);showAuth();load()}
+   else $("authMsg").textContent=d.error||"帳號或密碼不正確，或尚未核准";}
+ }catch(e){$("authMsg").textContent="連線失敗，請檢查網路後重試。"}finally{$("loginBtn").disabled=false}};
+$("logoutBtn").onclick=()=>{authUser=null;localStorage.removeItem("fieldAuth");showAuth()};
+showAuth();
+renderTabs();if(authUser)load();setInterval(()=>{if(authUser)load()},15000);
 </script></body></html>
