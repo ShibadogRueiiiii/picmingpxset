@@ -22,6 +22,7 @@ dialog label{display:block;margin:12px 0 4px;font-weight:700}dialog input,dialog
 #mapBox{background:#fff;border-radius:14px;padding:10px;margin:10px 0;box-shadow:0 1px 6px rgba(0,0,0,.08)}
 #mapTitle{font-weight:800;font-size:18px;margin:2px 4px 8px}#map{width:100%;height:min(62vh,560px);display:block;border-radius:10px;background:#eef6ee;touch-action:none;cursor:grab}
 #mapHint{font-size:13px;color:#567;margin:7px 4px 2px}
+#mapWrap{position:relative}#mapAttr{position:absolute;right:6px;bottom:6px;background:rgba(255,255,255,.82);font-size:11px;color:#345;padding:2px 6px;border-radius:6px}#mapAttr a{color:#1565d8;text-decoration:none}
 #authBox{position:fixed;inset:0;background:#f4f7fb;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
 #authCard{background:#fff;border-radius:16px;padding:24px;width:min(92vw,400px);box-shadow:0 4px 24px rgba(0,0,0,.12)}
 #authCard h2{margin:0 0 4px}#authCard label{display:block;margin:12px 0 4px;font-weight:700}
@@ -56,7 +57,7 @@ dialog{max-height:92vh;overflow-y:auto}
 </div></div>
 <header><h1>🐶 柴狗田地登記</h1><p>登記使用了哪一塊田、種了什麼花，狀態即時更新</p><div id="userBar" style="display:none"><span id="who"></span><button id="logoutBtn">登出</button></div></header>
 <div class="wrap">
- <div id="mapBox"><div id="mapTitle">🗺️ 全部路徑預覽地圖（印度孟買 102 條）</div><canvas id="map"></canvas><div id="mapHint">綠＝還沒被種走　黃＝正在種　紅＝已被種走｜可拖動、雙指或滾輪縮放，點未種路徑可登記；已登記只有本人或超級使用者可清除</div></div>
+ <div id="mapBox"><div id="mapTitle">🗺️ 全部路徑預覽地圖（印度孟買 102 條）</div><div id="mapWrap"><canvas id="map"></canvas><div id="mapAttr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</div></div><div id="mapHint">街道底圖：OpenStreetMap｜綠＝還沒被種走　黃＝正在種　紅＝已被種走｜可拖動、雙指或滾輪縮放，點未種路徑可登記；已登記只有本人或超級使用者可清除</div></div>
  <div class="tabs" id="tabs"></div>
  <div class="legend"><span><i class="dot" style="background:#58c96b"></i>綠色＝還沒被種走</span><span><i class="dot" style="background:#f5c542"></i>黃色＝正在種</span><span><i class="dot" style="background:#ef6464"></i>紅色＝已被種走</span><span id="count"></span></div>
  <div id="routeSearchBox"><label for="routeSearch">🔍 搜尋路徑</label><input id="routeSearch" type="search" placeholder="輸入路徑名稱快速找到，例如：印79、94、108收" autocomplete="off"><div id="searchHint"></div></div>
@@ -70,7 +71,7 @@ dialog{max-height:92vh;overflow-y:auto}
  <div class="row"><button class="ghost" onclick="dlg.close()">取消</button><button class="primary" id="saveBtn">登記</button></div>
 </dialog>
 <dialog id="clearDlg"><h2 id="clearTitle" style="margin:0"></h2><p id="clearInfo"></p><p>請問是否清除此路徑種花紀錄</p><div class="row"><button class="danger" id="clearConfirm">確定</button><button class="ghost" id="clearCancel">取消</button></div></dialog>
-<footer>ShiBaGPS 田地登記 v7｜已登記路徑只有本人或超級使用者可清除</footer>
+<footer>ShiBaGPS 田地登記 v8｜街道底圖 OpenStreetMap，路徑紅黃綠疊加可點</footer>
 <script>
 // 後端 Apps Script 網址（部署後填入，見 AppsScript部署步驟-v1.txt）；空白時為本機示範模式
 const API_URL="https://script.google.com/macros/s/AKfycbyE8MmOmgRmLPnhDxazGz37Dj1Goa8eXj10CN7RHAtt8jxmr6_lN70mlcSkZBuxjv4zoQ/exec";
@@ -174,21 +175,35 @@ const ROUTE_POINTS={"印1 32收":[[19.07047,72.84787],[19.06928,72.84877],[19.06
 const COLORS={free:"#22a447",busy:"#e6a817",done:"#e23b3b"};
 let view=null, drag=null;
 function allPts(){return cat.routes.flatMap(r=>ROUTE_POINTS[r]||[])}
+// Web Mercator normalized world coords (0..1), same projection as OSM tiles
+function merc(p){const la=Math.max(-85.0511,Math.min(85.0511,p[0]))*Math.PI/180;
+ return [(p[1]+180)/360,(1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2]}
 function fitMap(){const c=$("map"),r=c.getBoundingClientRect(),dpr=devicePixelRatio||1;c.width=r.width*dpr;c.height=r.height*dpr;
- const pts=allPts(),las=pts.map(p=>p[0]),los=pts.map(p=>p[1]);
- const minLa=Math.min(...las),maxLa=Math.max(...las),minLo=Math.min(...los),maxLo=Math.max(...los);
- const kx=Math.cos((minLa+maxLa)/2*Math.PI/180);
- const scale=Math.min(r.width/((maxLo-minLo)*kx),r.height/(maxLa-minLa))*0.96;
- view={minLa,maxLa,minLo,maxLo,kx,scale,ox:(r.width-(maxLo-minLo)*kx*scale)/2,oy:(r.height-(maxLa-minLa)*scale)/2,w:r.width,h:r.height,dpr};}
-function xy(p){return [view.ox+(p[1]-view.minLo)*view.kx*view.scale, view.oy+(view.maxLa-p[0])*view.scale]}
+ const ms=allPts().map(merc),xs=ms.map(m=>m[0]),ys=ms.map(m=>m[1]);
+ const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+ const scale=Math.min(r.width/Math.max(maxX-minX,1e-9),r.height/Math.max(maxY-minY,1e-9))*0.96;
+ view={scale,ox:(r.width-(maxX-minX)*scale)/2-minX*scale,oy:(r.height-(maxY-minY)*scale)/2-minY*scale,w:r.width,h:r.height,dpr};}
+function xy(p){const m=merc(p);return [view.ox+m[0]*view.scale,view.oy+m[1]*view.scale]}
+const tileCache=new Map();let tileRedraw=false;
+function drawTiles(ctx){const z=Math.max(2,Math.min(19,Math.round(Math.log2(view.scale/256)))),n=2**z,size=view.scale/n;
+ const x0=Math.floor((-view.ox)/view.scale*n),x1=Math.floor((view.w-view.ox)/view.scale*n);
+ const y0=Math.floor((-view.oy)/view.scale*n),y1=Math.floor((view.h-view.oy)/view.scale*n);
+ for(let tx=x0;tx<=x1;tx++)for(let ty=y0;ty<=y1;ty++){if(ty<0||ty>=n)continue;
+  const wx=((tx%n)+n)%n,key=z+"/"+wx+"/"+ty;let img=tileCache.get(key);
+  if(!img){img=new Image();img.decoding="async";
+   img.onload=()=>{if(!tileRedraw){tileRedraw=true;requestAnimationFrame(()=>{tileRedraw=false;drawMap()})}};
+   img.src="https://tile.openstreetmap.org/"+key+".png";tileCache.set(key,img)}
+  if(img.complete&&img.naturalWidth)ctx.drawImage(img,view.ox+tx*size,view.oy+ty*size,size+1,size+1)}}
+function zoomAt(px,py,f){const min=256*2**2,max=256*2**19,ns=Math.max(min,Math.min(max,view.scale*f)),k=ns/view.scale;
+ view.ox=px-(px-view.ox)*k;view.oy=py-(py-view.oy)*k;view.scale=ns;drawMap()}
 function drawMap(){const c=$("map");if(!c)return;if(!view)fitMap();const ctx=c.getContext("2d");ctx.setTransform(view.dpr,0,0,view.dpr,0,0);
- ctx.fillStyle="#eef6ee";ctx.fillRect(0,0,view.w,view.h);
- // grid
- ctx.strokeStyle="rgba(90,130,90,.18)";ctx.lineWidth=1;
- for(let i=1;i<8;i++){ctx.beginPath();ctx.moveTo(view.w*i/8,0);ctx.lineTo(view.w*i/8,view.h);ctx.stroke();ctx.beginPath();ctx.moveTo(0,view.h*i/8);ctx.lineTo(view.w,view.h*i/8);ctx.stroke()}
+ ctx.fillStyle="#e8eef2";ctx.fillRect(0,0,view.w,view.h);
+ drawTiles(ctx);
  for(const name of cat.routes){const pts=ROUTE_POINTS[name];if(!pts)continue;const st=(records[key(name)]||{}).state||"free";
-  ctx.globalAlpha=routeMatches(name)?1:.12;ctx.strokeStyle=COLORS[st];ctx.lineWidth=st==="free"?2:3;ctx.lineJoin="round";ctx.beginPath();
-  pts.forEach((p,i)=>{const [x,y]=xy(p);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();
+  ctx.globalAlpha=routeMatches(name)?1:.12;ctx.lineJoin="round";ctx.lineCap="round";ctx.beginPath();
+  pts.forEach((p,i)=>{const [x,y]=xy(p);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
+  ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=(st==="free"?2:3)+2.5;ctx.stroke();
+  ctx.strokeStyle=COLORS[st];ctx.lineWidth=st==="free"?2.5:3.5;ctx.stroke();
   const mid=pts[Math.floor(pts.length/2)],[mx,my]=xy(mid);ctx.fillStyle=COLORS[st];ctx.beginPath();ctx.arc(mx,my,2.5,0,7);ctx.fill();ctx.globalAlpha=1;}
 }
 function segDist(px,py,a,b){const [ax,ay]=xy(a),[bx,by]=xy(b),dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy||1;let t=((px-ax)*dx+(py-ay)*dy)/L;t=Math.max(0,Math.min(1,t));return Math.hypot(px-(ax+t*dx),py-(ay+t*dy))}
@@ -200,10 +215,10 @@ function mapPick(e){const r=$("map").getBoundingClientRect(),px=e.clientX-r.left
  c.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved+=Math.abs(dx)+Math.abs(dy);view.ox+=dx;view.oy+=dy;drag={x:e.clientX,y:e.clientY};drawMap()});
  c.addEventListener("pointerup",e=>{drag=null;if(moved<6)mapPick(e)});
  c.addEventListener("wheel",e=>{e.preventDefault();const r=c.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,f=e.deltaY<0?1.15:0.87;
-  view.ox=px-(px-view.ox)*f;view.oy=py-(py-view.oy)*f;view.scale*=f;drawMap()},{passive:false});
+  zoomAt(px,py,f)},{passive:false});
  c.addEventListener("touchmove",e=>{if(e.touches.length===2){e.preventDefault();const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
   if(lastD){const f=d/lastD,r=c.getBoundingClientRect(),px=(e.touches[0].clientX+e.touches[1].clientX)/2-r.left,py=(e.touches[0].clientY+e.touches[1].clientY)/2-r.top;
-   view.ox=px-(px-view.ox)*f;view.oy=py-(py-view.oy)*f;view.scale*=f;drawMap()}lastD=d}},{passive:false});
+   zoomAt(px,py,f)}lastD=d}},{passive:false});
  c.addEventListener("touchend",()=>lastD=0);
  addEventListener("resize",()=>{view=null;drawMap()});
 })();
