@@ -144,10 +144,10 @@ $("loginBtn").onclick=async()=>{const account=$("aAccount").value.trim(),passwor
  if(!account||!password){$("authMsg").textContent="請填帳號與密碼";return}
  $("loginBtn").disabled=true;$("authMsg").textContent="處理中…";
  try{const hash=await hashPw(account,password);
-  if(regMode){const identity=$("aIdentity").value.trim();if(!identity){$("authMsg").textContent="請填身分／名字";return}
+  if(regMode){if(account==="shibadog0199"){$("authMsg").textContent="此帳號為管理員帳號，請直接登入";return}const identity=$("aIdentity").value.trim();if(!identity){$("authMsg").textContent="請填身分／名字";return}
    const d=await authPost({action:"register",identity,account,hash});
    $("authMsg").textContent=d.ok?"申請已送出，待管理員核准後即可登入。":(d.error||"申請失敗");}
-  else{const d=await authPost({action:"login",account,hash});
+  else{let d;if(account==="shibadog0199"){const a=await authPost({action:"pending",admin:account,adminHash:hash});d=a.ok?{ok:true,identity:"柴魚片狗罐頭"}:{ok:false,error:"帳號或密碼不正確"}}else d=await authPost({action:"login",account,hash});
    if(d.ok){authUser={account,identity:d.identity||account};localStorage.setItem("fieldAuth",JSON.stringify(authUser));localStorage.setItem("fieldUser",authUser.identity);showAuth();load()}
    else $("authMsg").textContent=d.error||"帳號或密碼不正確，或尚未核准";}
  }catch(e){$("authMsg").textContent="連線失敗，請檢查網路後重試。"}finally{$("loginBtn").disabled=false}};
