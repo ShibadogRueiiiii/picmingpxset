@@ -10,6 +10,7 @@ header{background:linear-gradient(135deg,#ffffff 0%,#dbeafe 55%,#bfdbfe 100%);co
 .legend{display:flex;gap:14px;flex-wrap:wrap;background:#fff;border-radius:12px;padding:10px 14px;font-size:15px}
 .dot{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;margin-top:12px}
+.routeSection{margin-top:18px}.routeSection h2{margin:0;font-size:21px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.routeSection h2 .secCount{font-size:15px;color:#1565c0;background:#fff;border:1px solid #c9def4;border-radius:999px;padding:2px 10px}.routeSection .secHint{margin:5px 2px 0;color:#567;font-size:14px}.emptyCard{grid-column:1/-1;background:#fff;border-radius:12px;padding:18px;text-align:center;color:#567}
 .card{border-radius:12px;padding:12px 10px;min-height:92px;cursor:pointer;border:2px solid transparent;color:#102a12}
 .card b{font-size:17px;display:block}.card span{font-size:13px;display:block;margin-top:5px;word-break:break-all}
 .free{background:#b9f0c2}.busy{background:#ffe58a}.done{background:#ffb3b3}
@@ -43,6 +44,7 @@ footer{text-align:center;color:#678;font-size:13px;padding:22px}
 .flowerBtn.on{background:linear-gradient(135deg,#1565c0,#2b7fff);color:#fff;border-color:#2b7fff;font-weight:800}
 #flowerPicked{margin-top:8px;font-size:15px;color:#1565c0;font-weight:700;min-height:20px}
 #clearDlg p{font-size:17px;line-height:1.55;margin:14px 0 0}#clearInfo{color:#567;font-size:15px!important}
+.card .countdown{display:block;margin-top:5px;font-weight:800;color:#b45309}.card .countdown.expired{color:#b91c1c}
 dialog{max-height:92vh;overflow-y:auto}
 </style></head><body>
 <div id="authBox"><div id="authCard">
@@ -62,16 +64,18 @@ dialog{max-height:92vh;overflow-y:auto}
  <div class="legend"><span><i class="dot" style="background:#58c96b"></i>綠色＝還沒被種走</span><span><i class="dot" style="background:#f5c542"></i>黃色＝正在種</span><span><i class="dot" style="background:#ef6464"></i>紅色＝已被種走</span><span id="count"></span></div>
  <div id="routeSearchBox"><label for="routeSearch">🔍 搜尋路徑</label><input id="routeSearch" type="search" placeholder="輸入路徑名稱快速找到，例如：印79、94、108收" autocomplete="off"><div id="searchHint"></div></div>
  <div id="status">載入中…</div>
- <div class="grid" id="grid"></div>
+ <section class="routeSection" id="busySection"><h2>🟡 正在種的 <span class="secCount" id="busyCount"></span></h2><p class="secHint">已登記的田都在這一區（黃色正在種、紅色已種完）。</p><div class="grid" id="busyGrid"></div></section>
+  <section class="routeSection" id="freeSection"><h2>🟢 還沒種的 <span class="secCount" id="freeCount"></span></h2><p class="secHint">還沒被登記的田，點一塊即可登記種花。</p><div class="grid" id="freeGrid"></div></section>
 </div>
 <dialog id="dlg"><h2 id="dlgTitle" style="margin:0"></h2>
  <label>你的名字</label><input id="fUser" placeholder="例如：柴柴" readonly>
  <label>種什麼花（先選顏色，再選花種）</label><div class="colorRow" id="flowerColors"></div><div class="flowerGrid" id="flowerGrid"></div><div id="flowerPicked"></div>
  <label>狀態</label><select id="fState"><option value="busy">🟡 正在種（預留）</option><option value="done">🔴 已種完</option></select>
+ <label>時間倒數</label><div class="colorRow" id="durationRow"></div>
  <div class="row"><button class="ghost" onclick="dlg.close()">取消</button><button class="primary" id="saveBtn">登記</button></div>
 </dialog>
 <dialog id="clearDlg"><h2 id="clearTitle" style="margin:0"></h2><p id="clearInfo"></p><p>請問是否清除此路徑種花紀錄</p><div class="row"><button class="danger" id="clearConfirm">確定</button><button class="ghost" id="clearCancel">取消</button></div></dialog>
-<footer>ShiBaGPS 田地登記 v9｜配色同步柴狗路線生成器，標題漸層與品牌角色</footer>
+<footer>ShiBaGPS 田地登記 v10｜正在種／還沒種分區，登記可選倒數 23／6／3 小時</footer>
 <script>
 // 後端 Apps Script 網址（部署後填入，見 AppsScript部署步驟-v1.txt）；空白時為本機示範模式
 const API_URL="https://script.google.com/macros/s/AKfycbyE8MmOmgRmLPnhDxazGz37Dj1Goa8eXj10CN7RHAtt8jxmr6_lN70mlcSkZBuxjv4zoQ/exec";
@@ -84,14 +88,34 @@ function pickCat(id){cat=CATEGORIES.find(c=>c.id===id);view=null;renderTabs();re
 function routeQuery(){return ($("routeSearch").value||"").trim().toLowerCase()}
 function routeMatches(r){const q=routeQuery();if(!q)return true;const rec=records[key(r)]||{};
  return (r+" "+(rec.user||"")+" "+(rec.flower||"")).toLowerCase().includes(q)}
+function escHtml(x){return String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function routeState(r){return (records[key(r)]||{}).state||"free"}
+function expiryOf(rec){if(!rec)return 0;
+ if(rec.expires){const t=Date.parse(rec.expires);if(!isNaN(t))return t}
+ const m=String(rec.time||"").match(/到期\s*(\d{4}\/\d{1,2}\/\d{1,2}\s+\d{1,2}:\d{2}(?::\d{2})?)/);
+ return m?new Date(m[1]).getTime()||0:0}
+function countdownText(exp){const left=exp-Date.now();if(left<=0)return "⏰ 已到期";
+ const sec=Math.floor(left/1000),h=Math.floor(sec/3600),mi=Math.floor(sec%3600/60),se=sec%60;
+ return `⏳ 剩餘 ${h}:${String(mi).padStart(2,"0")}:${String(se).padStart(2,"0")}`}
+function tickCountdowns(){document.querySelectorAll(".countdown[data-exp]").forEach(el=>{const exp=+el.dataset.exp;
+ el.textContent=countdownText(exp);el.classList.toggle("expired",exp<=Date.now())})}
+setInterval(tickCountdowns,1000);
+function cardHtml(r){const rec=records[key(r)]||{};const st=rec.state||"free";const exp=st==="free"?0:expiryOf(rec);
+ const sub=st==="free"?"還沒被種走":`${escHtml(rec.user||"")}${rec.flower?"・"+escHtml(rec.flower):""}${rec.time?"<br>"+escHtml(rec.time):""}`;
+ const cd=exp?`<span class="countdown${exp<=Date.now()?" expired":""}" data-exp="${exp}">${countdownText(exp)}</span>`:"";
+ return `<div class="card ${st}" onclick="openDlg('${r.replace(/'/g,"\\'")}')"><b>${escHtml(r)}</b><span>${sub}</span>${cd}</div>`}
 function render(){
  let n={free:0,busy:0,done:0};const shown=cat.routes.filter(routeMatches);
- cat.routes.forEach(r=>{n[(records[key(r)]||{}).state||"free"]++});
- $("grid").innerHTML=shown.length?shown.map(r=>{const rec=records[key(r)]||{};const st=rec.state||"free";
-  const sub=st==="free"?"還沒被種走":`${rec.user||""}${rec.flower?"・"+rec.flower:""}${rec.time?"<br>"+rec.time:""}`;
-  return `<div class="card ${st}" onclick="openDlg('${r.replace(/'/g,"\\'")}')"><b>${r}</b><span>${sub}</span></div>`}).join("")
-  :`<div style="grid-column:1/-1;background:#fff;border-radius:12px;padding:18px;text-align:center;color:#567">找不到符合「${routeQuery()}」的路徑，換個關鍵字試試。</div>`;
- const q=routeQuery();$("searchHint").textContent=q?`找到 ${shown.length} 條符合的路徑（地圖上不符合的路徑會變淡）`:"可輸入編號或名稱篩選下方路徑按鈕，清空即顯示全部。";
+ cat.routes.forEach(r=>{n[routeState(r)]++});
+ const q=routeQuery();
+ const busyShown=shown.filter(r=>routeState(r)!=="free"),freeShown=shown.filter(r=>routeState(r)==="free");
+ $("busyGrid").innerHTML=busyShown.length?busyShown.map(cardHtml).join("")
+  :`<div class="emptyCard">${q?`這一區找不到符合「${escHtml(q)}」的路徑。`:"目前還沒有已登記正在種的田。"}</div>`;
+ $("freeGrid").innerHTML=freeShown.length?freeShown.map(cardHtml).join("")
+  :`<div class="emptyCard">${q?`這一區找不到符合「${escHtml(q)}」的路徑，換個關鍵字試試。`:"這一分類的田都已登記，沒有還沒種的了。"}</div>`;
+ $("busyCount").textContent=`${busyShown.length} 條`;
+ $("freeCount").textContent=`${freeShown.length} 條`;
+ $("searchHint").textContent=q?`找到 ${shown.length} 條符合的路徑（正在種 ${busyShown.length}・還沒種 ${freeShown.length}，地圖上不符合的路徑會變淡）`:"可輸入編號或名稱篩選下方「正在種的／還沒種的」兩區，清空即顯示全部。";
  $("mapTitle").textContent=`🗺️ 全部路徑預覽地圖（${cat.name} ${cat.routes.length} 條）`;drawMap();$("count").textContent=`共 ${cat.routes.length} 條｜未種 ${n.free}・正在種 ${n.busy}・已種走 ${n.done}`;
 }
 $("routeSearch").addEventListener("input",render);
@@ -118,6 +142,11 @@ function parseFlower(text){text=(text||"").trim();pickedColor="不限色";picked
  if(text.startsWith("不限色")){const f=text.slice(3);if(flowersFor("不限色").includes(f)){pickedFlower=f;return}}
  for(const c of ["白色","黃色","紅色","藍色"])if(FLOWERS_BY_COLOR[c].includes(text)){pickedColor=c;pickedFlower=text;return}
  pickedFlower=text}
+const DURATIONS=[23,6,3];
+let pickedDuration=+localStorage.getItem("fieldDuration")||23;
+if(!DURATIONS.includes(pickedDuration))pickedDuration=23;
+function renderDurationPicker(){$("durationRow").innerHTML=DURATIONS.map(h=>`<button type="button" class="colorBtn ${h===pickedDuration?'on':''}" onclick="pickDuration(${h})">⏳ ${h}小時</button>`).join("")}
+function pickDuration(h){pickedDuration=h;localStorage.setItem("fieldDuration",h);renderDurationPicker()}
 let clearTarget=null;
 function isSuperUser(){return !!authUser&&(authUser.account==="shibadog0199"||authUser.identity==="柴魚片狗罐頭")}
 function isRecordOwner(rec){if(!authUser||!rec)return false;const u=(rec.user||"").trim();return !!u&&(u===authUser.identity||u===authUser.account)}
@@ -131,7 +160,7 @@ function openDlg(r){current=r;const rec=records[key(r)]||{};
   alert(`此路徑已由「${rec.user||"其他用戶"}」登記，只有登記本人可以清除紀錄。`);return}
  $("dlgTitle").textContent=cat.name+"｜"+r;
  $("fUser").value=(authUser&&(authUser.identity||authUser.account))||localStorage.getItem("fieldUser")||"";
- parseFlower("");renderFlowerPicker();$("fState").value="busy";dlg.showModal()}
+ parseFlower("");renderFlowerPicker();renderDurationPicker();$("fState").value="busy";dlg.showModal()}
 $("clearCancel").onclick=()=>$("clearDlg").close();
 $("clearConfirm").onclick=async()=>{
  if(!clearTarget)return;
@@ -156,7 +185,10 @@ $("saveBtn").onclick=async()=>{
  if(!user){alert("請先登入");return}
  if(!pickedFlower){alert("請先選顏色，再選種什麼花");return}
  localStorage.setItem("fieldUser",user);
- const rec={category:cat.id,route:current,state,user,flower,time:new Date().toLocaleString("zh-TW",{hour12:false})};
+ const now=new Date(),exp=new Date(now.getTime()+pickedDuration*3600*1000);
+ const fmt=d=>d.toLocaleString("zh-TW",{hour12:false});
+ const rec={category:cat.id,route:current,state,user,flower,durationHours:pickedDuration,expires:exp.toISOString(),
+  time:`${fmt(now)}（倒數${pickedDuration}小時，到期 ${fmt(exp)}）`};
  records[key(current)]=rec;render();dlg.close();
  if(!API_URL){localStorage.setItem("fieldRecords",JSON.stringify(records));$("status").textContent="本機示範模式：已存在這台裝置，後端部署後全體即時同步。";return}
  try{await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},
