@@ -74,8 +74,8 @@ dialog{max-height:92vh;overflow-y:auto}
  <label>時間倒數</label><div class="colorRow" id="durationRow"></div>
  <div class="row"><button class="ghost" onclick="dlg.close()">取消</button><button class="primary" id="saveBtn">登記</button></div>
 </dialog>
-<dialog id="clearDlg"><h2 id="clearTitle" style="margin:0"></h2><p id="clearInfo"></p><p>請問是否清除此路徑種花紀錄</p><div class="row"><button class="danger" id="clearConfirm">確定</button><button class="ghost" id="clearCancel">取消</button></div></dialog>
-<footer>ShiBaGPS 田地登記 v11｜花種可單選或複選，正在種／還沒種分區，登記可選倒數 23／6／3 小時</footer>
+<dialog id="clearDlg"><h2 id="clearTitle" style="margin:0"></h2><p id="clearInfo"></p><p id="clearQuestion">請問是否清除此路徑種花紀錄</p><div class="row"><button class="primary" id="completeConfirm">已完成</button><button class="danger" id="clearConfirm">清除</button><button class="ghost" id="clearCancel">取消</button></div></dialog>
+<footer>ShiBaGPS 田地登記 v12｜正在種再點可按已完成，花種可單選或複選，登記可選倒數 23／6／3 小時</footer>
 <script>
 // 後端 Apps Script 網址（部署後填入，見 AppsScript部署步驟-v1.txt）；空白時為本機示範模式
 const API_URL="https://script.google.com/macros/s/AKfycbyE8MmOmgRmLPnhDxazGz37Dj1Goa8eXj10CN7RHAtt8jxmr6_lN70mlcSkZBuxjv4zoQ/exec";
@@ -156,6 +156,8 @@ function openDlg(r){current=r;const rec=records[key(r)]||{};
   if(canClearRecord(rec)){clearTarget={category:cat.id,catName:cat.name,route:r};
    $("clearTitle").textContent=cat.name+"｜"+r;
    $("clearInfo").textContent=`目前登記：${rec.user||""}${rec.flower?"・"+rec.flower:""}${rec.time?"｜"+rec.time:""}`;
+   $("completeConfirm").style.display=rec.state==="busy"?"":"none";
+   $("clearQuestion").textContent=rec.state==="busy"?"種完了可以按「已完成」；按錯路徑可以按「清除」。":"請問是否清除此路徑種花紀錄";
    $("clearDlg").showModal();return}
   alert(`此路徑已由「${rec.user||"其他用戶"}」登記，只有登記本人可以清除紀錄。`);return}
  $("dlgTitle").textContent=cat.name+"｜"+r;
@@ -176,7 +178,24 @@ $("clearConfirm").onclick=async()=>{
   else localStorage.setItem("fieldRecords",JSON.stringify(records));
   $("clearDlg").close();clearTarget=null;$("status").textContent=`已清除「${target.catName}｜${target.route}」種花紀錄。`;
  }catch(e){records[k]=rec;render();alert("清除失敗，請檢查網路後重試。")}
- finally{btn.disabled=false;btn.textContent="確定"}
+ finally{btn.disabled=false;btn.textContent="清除"}
+};
+$("completeConfirm").onclick=async()=>{
+ if(!clearTarget)return;
+ const target=clearTarget,k=target.category+"|"+target.route,rec=records[k];
+ if(!rec||rec.state!=="busy"){$("clearDlg").close();render();return}
+ if(!canClearRecord(rec)){alert(`此路徑已由「${rec.user||"其他用戶"}」登記，只有登記本人可以標記已完成。`);$("clearDlg").close();return}
+ const btn=$("completeConfirm");btn.disabled=true;btn.textContent="同步中…";
+ const doneRec={...rec,category:target.category,route:target.route,state:"done"};
+ records[k]=doneRec;render();
+ try{
+  if(API_URL){const resp=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},
+   body:new URLSearchParams({action:"register",...doneRec})});
+   const d=await resp.json().catch(()=>({}));if(!resp.ok||d.ok===false)throw new Error("complete failed");await load()}
+  else localStorage.setItem("fieldRecords",JSON.stringify(records));
+  $("clearDlg").close();clearTarget=null;$("status").textContent=`已完成「${target.catName}｜${target.route}」，網站已變紅色已種走。`;
+ }catch(e){records[k]=rec;render();alert("已完成同步失敗，請檢查網路後重試。")}
+ finally{btn.disabled=false;btn.textContent="已完成"}
 };
 $("saveBtn").onclick=async()=>{
  const user=(authUser&&(authUser.identity||authUser.account))||$("fUser").value.trim(),flower=pickedFlowers.join("、"),state=$("fState").value;
