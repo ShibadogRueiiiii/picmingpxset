@@ -69,13 +69,13 @@ dialog{max-height:92vh;overflow-y:auto}
 </div>
 <dialog id="dlg"><h2 id="dlgTitle" style="margin:0"></h2>
  <label>你的名字</label><input id="fUser" placeholder="例如：柴柴" readonly>
- <label>種什麼花（先選顏色，再選花種）</label><div class="colorRow" id="flowerColors"></div><div class="flowerGrid" id="flowerGrid"></div><div id="flowerPicked"></div>
+ <label>種什麼花（先選顏色，再選花種，可單選或複選）</label><div class="colorRow" id="flowerColors"></div><div class="flowerGrid" id="flowerGrid"></div><div id="flowerPicked"></div>
  <label>狀態</label><select id="fState"><option value="busy">🟡 正在種（預留）</option><option value="done">🔴 已種完</option></select>
  <label>時間倒數</label><div class="colorRow" id="durationRow"></div>
  <div class="row"><button class="ghost" onclick="dlg.close()">取消</button><button class="primary" id="saveBtn">登記</button></div>
 </dialog>
 <dialog id="clearDlg"><h2 id="clearTitle" style="margin:0"></h2><p id="clearInfo"></p><p>請問是否清除此路徑種花紀錄</p><div class="row"><button class="danger" id="clearConfirm">確定</button><button class="ghost" id="clearCancel">取消</button></div></dialog>
-<footer>ShiBaGPS 田地登記 v10｜正在種／還沒種分區，登記可選倒數 23／6／3 小時</footer>
+<footer>ShiBaGPS 田地登記 v11｜花種可單選或複選，正在種／還沒種分區，登記可選倒數 23／6／3 小時</footer>
 <script>
 // 後端 Apps Script 網址（部署後填入，見 AppsScript部署步驟-v1.txt）；空白時為本機示範模式
 const API_URL="https://script.google.com/macros/s/AKfycbyE8MmOmgRmLPnhDxazGz37Dj1Goa8eXj10CN7RHAtt8jxmr6_lN70mlcSkZBuxjv4zoQ/exec";
@@ -123,7 +123,7 @@ $("routeSearch").addEventListener("input",render);
 const FLOWERS_BY_COLOR={"白色": ["一般花瓣", "天竺葵", "鼠尾草", "雞冠花", "櫻花", "菊花", "鐵線蓮", "銀蓮花", "風鈴草", "九重葛", "山茶花", "彼岸花", "鈴蘭", "大波斯菊", "兔耳花", "美人蕉", "油菜花", "康乃馨", "嘉德麗雅蘭", "大理花", "石竹", "曇花", "勿忘草", "小蒼蘭", "龍膽", "聖誕玫瑰", "扶桑花", "水仙花", "睡蓮", "三色堇", "牡丹", "風信子", "繡球花", "鳶尾花", "百合", "矮牽牛", "梅花", "雞蛋花", "聖誕紅", "洋桔梗", "萬壽菊", "牽牛花", "蝴蝶蘭", "玫瑰", "週年紀念玫瑰", "金魚草", "雪花蓮", "天堂鳥", "豌豆花", "薊花", "鸚鵡鬱金香", "酢漿草"], "黃色": ["一般花瓣", "天竺葵", "鼠尾草", "鸚鵡鬱金香", "雞冠花", "菊花", "鐵線蓮", "彼岸花", "銀蓮花", "九重葛", "海芋", "山茶花", "大波斯菊", "大理花", "曇花", "勿忘草", "美人蕉", "油菜花", "康乃馨", "嘉德麗雅蘭", "小蒼蘭", "聖誕玫瑰", "扶桑花", "風信子", "鳶尾花", "百合", "洋桔梗", "萬壽菊", "雞蛋花", "聖誕紅", "櫻草花", "玫瑰", "牽牛花", "蝴蝶蘭", "水仙花", "睡蓮", "週年紀念玫瑰", "金魚草", "雪花蓮", "天堂鳥", "三色堇", "牡丹", "矮牽牛", "梅花", "向日葵", "豌豆花", "薊花", "鬱金香", "酢漿草"], "紅色": ["一般花瓣", "天竺葵", "鼠尾草", "雞冠花", "菊花", "鐵線蓮", "彼岸花", "銀蓮花", "風鈴草", "九重葛", "海芋", "鈴蘭", "大波斯菊", "兔耳花", "大理花", "山茶花", "美人蕉", "康乃馨", "嘉德麗雅蘭", "石竹", "曇花", "勿忘草", "小蒼蘭", "龍膽", "聖誕玫瑰", "扶桑花", "風信子", "三色堇", "牡丹", "矮牽牛", "梅花", "繡球花", "鳶尾花", "百合", "洋桔梗", "雞蛋花", "聖誕紅", "櫻草花", "玫瑰", "萬壽菊", "牽牛花", "蝴蝶蘭", "睡蓮", "週年紀念玫瑰", "金魚草", "雪花蓮", "天堂鳥", "豌豆花", "薊花", "鬱金香", "鸚鵡鬱金香", "酢漿草"], "藍色": ["一般花瓣", "天竺葵", "鼠尾草", "雞冠花", "菊花", "鐵線蓮", "兔耳花", "銀蓮花", "風鈴草", "九重葛", "海芋", "大理花", "石竹", "曇花", "勿忘草", "山茶花", "油菜花", "康乃馨", "嘉德麗雅蘭", "小蒼蘭", "龍膽", "聖誕玫瑰", "扶桑花", "風信子", "繡球花", "鳶尾花", "洋桔梗", "櫻草花", "玫瑰", "週年紀念玫瑰", "金魚草", "牽牛花", "蝴蝶蘭", "粉蝶花", "睡蓮", "豌豆花", "薊花", "鬱金香", "鸚鵡鬱金香", "三色堇", "牡丹", "矮牽牛", "聖誕紅", "酢漿草"]};
 const FLOWER_COLORS=["不限色","白色","黃色","紅色","藍色"];
 const COLOR_DOT={"不限色":"🌈","白色":"⚪","黃色":"🟡","紅色":"🔴","藍色":"🔵"};
-let pickedColor="不限色",pickedFlower="";
+let pickedColor="不限色",pickedFlowers=[];
 function flowersFor(color){return color==="不限色"?[...new Set(Object.values(FLOWERS_BY_COLOR).flat())]:FLOWERS_BY_COLOR[color]}
 function flowerDisplay(color,flower){if(!flower)return "";
  if(color==="不限色")return "不限色"+flower;
@@ -131,17 +131,17 @@ function flowerDisplay(color,flower){if(!flower)return "";
  return color+flower}
 function renderFlowerPicker(){
  $("flowerColors").innerHTML=FLOWER_COLORS.map(c=>`<button type="button" class="colorBtn ${c===pickedColor?'on':''}" onclick="pickFlowerColor('${c}')">${COLOR_DOT[c]} ${c}</button>`).join("");
- $("flowerGrid").innerHTML=flowersFor(pickedColor).map(f=>`<button type="button" class="flowerBtn ${f===pickedFlower?'on':''}" onclick="pickFlower('${f}')">${f}</button>`).join("");
- $("flowerPicked").textContent=pickedFlower?("已選："+flowerDisplay(pickedColor,pickedFlower)):"尚未選擇花種";
+ $("flowerGrid").innerHTML=flowersFor(pickedColor).map(f=>`<button type="button" class="flowerBtn ${pickedFlowers.includes(flowerDisplay(pickedColor,f))?'on':''}" onclick="pickFlower('${f}')">${pickedFlowers.includes(flowerDisplay(pickedColor,f))?'✓ ':''}${f}</button>`).join("");
+ $("flowerPicked").textContent=pickedFlowers.length?("已選（"+pickedFlowers.length+"種，可再選其他顏色）："+pickedFlowers.join("、")):"尚未選擇花種（可單選或複選）";
 }
-function pickFlowerColor(c){pickedColor=c;if(pickedFlower&&!flowersFor(c).includes(pickedFlower))pickedFlower="";renderFlowerPicker()}
-function pickFlower(f){pickedFlower=f;renderFlowerPicker()}
-function parseFlower(text){text=(text||"").trim();pickedColor="不限色";pickedFlower="";
- if(!text)return;
- for(const c of ["白色","黃色","紅色","藍色"])if(text.startsWith(c)&&FLOWERS_BY_COLOR[c].includes(text.slice(2))){pickedColor=c;pickedFlower=text.slice(2);return}
- if(text.startsWith("不限色")){const f=text.slice(3);if(flowersFor("不限色").includes(f)){pickedFlower=f;return}}
- for(const c of ["白色","黃色","紅色","藍色"])if(FLOWERS_BY_COLOR[c].includes(text)){pickedColor=c;pickedFlower=text;return}
- pickedFlower=text}
+function pickFlowerColor(c){pickedColor=c;renderFlowerPicker()}
+function pickFlower(f){const d=flowerDisplay(pickedColor,f);pickedFlowers=pickedFlowers.includes(d)?pickedFlowers.filter(x=>x!==d):[...pickedFlowers,d];renderFlowerPicker()}
+function parseOneFlower(text){text=(text||"").trim();if(!text)return "";
+ for(const c of ["白色","黃色","紅色","藍色"])if(text.startsWith(c)&&FLOWERS_BY_COLOR[c].includes(text.slice(2)))return text;
+ if(text.startsWith("不限色")&&flowersFor("不限色").includes(text.slice(3)))return text;
+ for(const c of ["白色","黃色","紅色","藍色"])if(FLOWERS_BY_COLOR[c].includes(text))return flowerDisplay(c,text);
+ return text}
+function parseFlower(text){pickedColor="不限色";pickedFlowers=(text||"").split(/[、,，]/).map(x=>parseOneFlower(x)).filter(Boolean)}
 const DURATIONS=[23,6,3];
 let pickedDuration=+localStorage.getItem("fieldDuration")||23;
 if(!DURATIONS.includes(pickedDuration))pickedDuration=23;
@@ -179,11 +179,11 @@ $("clearConfirm").onclick=async()=>{
  finally{btn.disabled=false;btn.textContent="確定"}
 };
 $("saveBtn").onclick=async()=>{
- const user=(authUser&&(authUser.identity||authUser.account))||$("fUser").value.trim(),flower=flowerDisplay(pickedColor,pickedFlower),state=$("fState").value;
+ const user=(authUser&&(authUser.identity||authUser.account))||$("fUser").value.trim(),flower=pickedFlowers.join("、"),state=$("fState").value;
  const existing=records[key(current)];
  if(existing&&(existing.state==="busy"||existing.state==="done")){alert(`此路徑已由「${existing.user||"其他用戶"}」登記，只有登記本人可以清除紀錄。`);dlg.close();render();return}
  if(!user){alert("請先登入");return}
- if(!pickedFlower){alert("請先選顏色，再選種什麼花");return}
+ if(!pickedFlowers.length){alert("請先選顏色，再選種什麼花（可單選或複選）");return}
  localStorage.setItem("fieldUser",user);
  const now=new Date(),exp=new Date(now.getTime()+pickedDuration*3600*1000);
  const fmt=d=>d.toLocaleString("zh-TW",{hour12:false});
