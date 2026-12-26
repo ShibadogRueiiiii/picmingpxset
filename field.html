@@ -64,7 +64,7 @@ dialog{max-height:92vh;overflow-y:auto}
  <div class="legend"><span><i class="dot" style="background:#58c96b"></i>綠色＝還沒被種走</span><span><i class="dot" style="background:#f5c542"></i>黃色＝正在種</span><span><i class="dot" style="background:#ef6464"></i>紅色＝已被種走</span><span id="count"></span></div>
  <div id="routeSearchBox"><label for="routeSearch">🔍 搜尋路徑</label><input id="routeSearch" type="search" placeholder="輸入路徑名稱快速找到，例如：印79、94、108收" autocomplete="off"><div id="searchHint"></div></div>
  <div id="status">載入中…</div>
- <section class="routeSection" id="busySection"><h2>🟡 正在種的 <span class="secCount" id="busyCount"></span></h2><p class="secHint">已登記的田都在這一區（黃色正在種、紅色已種完）。</p><div class="grid" id="busyGrid"></div></section>
+ <section class="routeSection" id="busySection"><h2>🟡 正在種的 <span class="secCount" id="busyCount"></span></h2><p class="secHint">已登記的田都在這一區（黃色正在種、紅色已種完；只有已完成才顯示倒數）。</p><div class="grid" id="busyGrid"></div></section>
   <section class="routeSection" id="freeSection"><h2>🟢 還沒種的 <span class="secCount" id="freeCount"></span></h2><p class="secHint">還沒被登記的田，點一塊即可登記種花。</p><div class="grid" id="freeGrid"></div></section>
 </div>
 <dialog id="dlg"><h2 id="dlgTitle" style="margin:0"></h2>
@@ -75,7 +75,7 @@ dialog{max-height:92vh;overflow-y:auto}
  <div class="row"><button class="ghost" onclick="dlg.close()">取消</button><button class="primary" id="saveBtn">登記</button></div>
 </dialog>
 <dialog id="clearDlg"><h2 id="clearTitle" style="margin:0"></h2><p id="clearInfo"></p><p id="clearQuestion">請問是否清除此路徑種花紀錄</p><div class="row"><button class="primary" id="completeConfirm">已完成</button><button class="danger" id="clearConfirm">清除</button><button class="ghost" id="clearCancel">取消</button></div></dialog>
-<footer>ShiBaGPS 田地登記 v12｜正在種再點可按已完成，花種可單選或複選，登記可選倒數 23／6／3 小時</footer>
+<footer>ShiBaGPS 田地登記 v13｜只有已完成才顯示倒數，正在種不倒數；正在種再點可按已完成，花種可單選或複選，登記可選倒數 23／6／3 小時</footer>
 <script>
 // 後端 Apps Script 網址（部署後填入，見 AppsScript部署步驟-v1.txt）；空白時為本機示範模式
 const API_URL="https://script.google.com/macros/s/AKfycbyE8MmOmgRmLPnhDxazGz37Dj1Goa8eXj10CN7RHAtt8jxmr6_lN70mlcSkZBuxjv4zoQ/exec";
@@ -100,8 +100,9 @@ function countdownText(exp){const left=exp-Date.now();if(left<=0)return "⏰ 已
 function tickCountdowns(){document.querySelectorAll(".countdown[data-exp]").forEach(el=>{const exp=+el.dataset.exp;
  el.textContent=countdownText(exp);el.classList.toggle("expired",exp<=Date.now())})}
 setInterval(tickCountdowns,1000);
-function cardHtml(r){const rec=records[key(r)]||{};const st=rec.state||"free";const exp=st==="free"?0:expiryOf(rec);
- const sub=st==="free"?"還沒被種走":`${escHtml(rec.user||"")}${rec.flower?"・"+escHtml(rec.flower):""}${rec.time?"<br>"+escHtml(rec.time):""}`;
+function cardHtml(r){const rec=records[key(r)]||{};const st=rec.state||"free";const exp=st==="done"?expiryOf(rec):0;
+ const timeText=st==="done"?(rec.time||""):String(rec.time||"").replace(/（倒數[^）]*）/,"").trim();
+ const sub=st==="free"?"還沒被種走":`${escHtml(rec.user||"")}${rec.flower?"・"+escHtml(rec.flower):""}${timeText?"<br>"+escHtml(timeText):""}`;
  const cd=exp?`<span class="countdown${exp<=Date.now()?" expired":""}" data-exp="${exp}">${countdownText(exp)}</span>`:"";
  return `<div class="card ${st}" onclick="openDlg('${r.replace(/'/g,"\\'")}')"><b>${escHtml(r)}</b><span>${sub}</span>${cd}</div>`}
 function render(){
