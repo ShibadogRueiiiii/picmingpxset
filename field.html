@@ -75,7 +75,7 @@ dialog{max-height:92vh;overflow-y:auto}
  <div class="row"><button class="ghost" onclick="dlg.close()">取消</button><button class="primary" id="saveBtn">登記</button></div>
 </dialog>
 <dialog id="clearDlg"><h2 id="clearTitle" style="margin:0"></h2><p id="clearInfo"></p><p id="clearQuestion">請問是否清除此路徑種花紀錄</p><div class="row"><button class="primary" id="completeConfirm">已完成</button><button class="danger" id="clearConfirm">清除</button><button class="ghost" id="clearCancel">取消</button></div></dialog>
-<footer>ShiBaGPS 田地登記 v14｜預覽地圖路徑改填色區塊並標記編號，放大可看編號；只有已完成才顯示倒數，正在種不倒數；正在種再點可按已完成，花種可單選或複選，登記可選倒數 23／6／3 小時</footer>
+<footer>ShiBaGPS 田地登記 v15｜預覽地圖路徑改填色區塊並標記編號（94A／94B／94C 連英文，純數字只標數字），放大可看編號；只有已完成才顯示倒數，正在種不倒數；正在種再點可按已完成，花種可單選或複選，登記可選倒數 23／6／3 小時</footer>
 <script>
 // 後端 Apps Script 網址（部署後填入，見 AppsScript部署步驟-v1.txt）；空白時為本機示範模式
 const API_URL="https://script.google.com/macros/s/AKfycbyE8MmOmgRmLPnhDxazGz37Dj1Goa8eXj10CN7RHAtt8jxmr6_lN70mlcSkZBuxjv4zoQ/exec";
@@ -248,7 +248,7 @@ function drawTiles(ctx){const z=Math.max(2,Math.min(19,Math.round(Math.log2(view
   if(img.complete&&img.naturalWidth)ctx.drawImage(img,view.ox+tx*size,view.oy+ty*size,size+1,size+1)}}
 function zoomAt(px,py,f){const min=256*2**2,max=256*2**19,ns=Math.max(min,Math.min(max,view.scale*f)),k=ns/view.scale;
  view.ox=px-(px-view.ox)*k;view.oy=py-(py-view.oy)*k;view.scale=ns;drawMap()}
-function routeLabel(name){const m=name.match(/^(?:印|菲|澳|印度|菲律賓|澳洲)?\s*(\d+(?:-\d+)?[A-Za-z]?)/);return m?m[1]:name.split(" ")[0]}
+function routeLabel(name){const m=name.match(/(\d+(?:-\d+)?)(?:\(([A-Za-z]+|全)\)|([A-Za-z]))?/);return m?m[1]+(m[2]||m[3]||""):name.split(" ")[0]}
 function routeCenter(pts){let sx=0,sy=0;pts.forEach(p=>{const [x,y]=xy(p);sx+=x;sy+=y});const cx=sx/pts.length,cy=sy/pts.length;let best=null,bd=1e18;pts.forEach(p=>{const [x,y]=xy(p),d=(x-cx)**2+(y-cy)**2;if(d<bd){bd=d;best=[x,y]}});return best}
 function drawMap(){const c=$("map");if(!c)return;if(!view)fitMap();const ctx=c.getContext("2d");ctx.setTransform(view.dpr,0,0,view.dpr,0,0);
  ctx.fillStyle="#e8eef2";ctx.fillRect(0,0,view.w,view.h);
