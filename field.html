@@ -75,7 +75,7 @@ dialog{max-height:92vh;overflow-y:auto}
  <div class="row"><button class="ghost" onclick="dlg.close()">取消</button><button class="primary" id="saveBtn">登記</button></div>
 </dialog>
 <dialog id="clearDlg"><h2 id="clearTitle" style="margin:0"></h2><p id="clearInfo"></p><p id="clearQuestion">請問是否清除此路徑種花紀錄</p><div class="row"><button class="primary" id="completeConfirm">已完成</button><button class="danger" id="clearConfirm">清除</button><button class="ghost" id="clearCancel">取消</button></div></dialog>
-<footer>ShiBaGPS 田地登記 v15｜預覽地圖路徑改填色區塊並標記編號（94A／94B／94C 連英文，純數字只標數字），放大可看編號；只有已完成才顯示倒數，正在種不倒數；正在種再點可按已完成，花種可單選或複選，登記可選倒數 23／6／3 小時</footer>
+<footer>ShiBaGPS 田地登記 v16｜預覽地圖雙指放大縮小修復亂跳（單一手勢追蹤）；路徑填色區塊標記編號（94A／94B／94C 連英文，純數字只標數字），放大可看編號；只有已完成才顯示倒數，正在種不倒數；正在種再點可按已完成，花種可單選或複選，登記可選倒數 23／6／3 小時</footer>
 <script>
 // 後端 Apps Script 網址（部署後填入，見 AppsScript部署步驟-v1.txt）；空白時為本機示範模式
 const API_URL="https://script.google.com/macros/s/AKfycbyE8MmOmgRmLPnhDxazGz37Dj1Goa8eXj10CN7RHAtt8jxmr6_lN70mlcSkZBuxjv4zoQ/exec";
@@ -246,8 +246,9 @@ function drawTiles(ctx){const z=Math.max(2,Math.min(19,Math.round(Math.log2(view
    img.onload=()=>{if(!tileRedraw){tileRedraw=true;requestAnimationFrame(()=>{tileRedraw=false;drawMap()})}};
    img.src="https://tile.openstreetmap.org/"+key+".png";tileCache.set(key,img)}
   if(img.complete&&img.naturalWidth)ctx.drawImage(img,view.ox+tx*size,view.oy+ty*size,size+1,size+1)}}
-function zoomAt(px,py,f){const min=256*2**2,max=256*2**19,ns=Math.max(min,Math.min(max,view.scale*f)),k=ns/view.scale;
- view.ox=px-(px-view.ox)*k;view.oy=py-(py-view.oy)*k;view.scale=ns;drawMap()}
+let drawRaf=0;function scheduleDraw(){if(!drawRaf)drawRaf=requestAnimationFrame(()=>{drawRaf=0;drawMap()})}
+function zoomAt(px,py,f,draw=true){const min=256*2**2,max=256*2**19,ns=Math.max(min,Math.min(max,view.scale*f)),k=ns/view.scale;
+ view.ox=px-(px-view.ox)*k;view.oy=py-(py-view.oy)*k;view.scale=ns;if(draw)scheduleDraw()}
 function routeLabel(name){const m=name.match(/(\d+(?:-\d+)?)(?:\(([A-Za-z]+|全)\)|([A-Za-z]))?/);return m?m[1]+(m[2]||m[3]||""):name.split(" ")[0]}
 function routeCenter(pts){let sx=0,sy=0;pts.forEach(p=>{const [x,y]=xy(p);sx+=x;sy+=y});const cx=sx/pts.length,cy=sy/pts.length;let best=null,bd=1e18;pts.forEach(p=>{const [x,y]=xy(p),d=(x-cx)**2+(y-cy)**2;if(d<bd){bd=d;best=[x,y]}});return best}
 function drawMap(){const c=$("map");if(!c)return;if(!view)fitMap();const ctx=c.getContext("2d");ctx.setTransform(view.dpr,0,0,view.dpr,0,0);
@@ -278,17 +279,28 @@ function mapPick(e){const r=$("map").getBoundingClientRect(),px=e.clientX-r.left
  for(const name of cat.routes){const pts=ROUTE_POINTS[name]||[];if(pts.length>2&&pointInRoute(px,py,pts)){best=name;bd=0;break}}
  if(!best)for(const name of cat.routes){const pts=ROUTE_POINTS[name]||[];for(let i=0;i<pts.length-1;i++){const d=segDist(px,py,pts[i],pts[i+1]);if(d<bd){bd=d;best=name}}}
  if(best)openDlg(best)}
-(function(){const c=$("map");let moved=0,lastD=0;
- c.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY};moved=0;c.setPointerCapture(e.pointerId)});
- c.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved+=Math.abs(dx)+Math.abs(dy);view.ox+=dx;view.oy+=dy;drag={x:e.clientX,y:e.clientY};drawMap()});
- c.addEventListener("pointerup",e=>{drag=null;if(moved<6)mapPick(e)});
- c.addEventListener("wheel",e=>{e.preventDefault();const r=c.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,f=e.deltaY<0?1.15:0.87;
-  zoomAt(px,py,f)},{passive:false});
- c.addEventListener("touchmove",e=>{if(e.touches.length===2){e.preventDefault();const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
-  if(lastD){const f=d/lastD,r=c.getBoundingClientRect(),px=(e.touches[0].clientX+e.touches[1].clientX)/2-r.left,py=(e.touches[0].clientY+e.touches[1].clientY)/2-r.top;
-   zoomAt(px,py,f)}lastD=d}},{passive:false});
- c.addEventListener("touchend",()=>lastD=0);
- addEventListener("resize",()=>{view=null;drawMap()});
+(function(){const c=$("map");const pointers=new Map();let moved=0,pinch=null;
+ function pinchState(){const a=[...pointers.values()];return{d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2}}
+ c.addEventListener("pointerdown",e=>{try{c.setPointerCapture(e.pointerId)}catch(_){}pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pointers.size===1)moved=0;else if(pointers.size===2){pinch=pinchState();moved=999}});
+ c.addEventListener("pointermove",e=>{const prev=pointers.get(e.pointerId);if(!prev)return;
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pointers.size===1){const dx=e.clientX-prev.x,dy=e.clientY-prev.y;moved+=Math.hypot(dx,dy);view.ox+=dx;view.oy+=dy;scheduleDraw()}
+  else if(pointers.size===2&&pinch){const now=pinchState(),r=c.getBoundingClientRect();
+   view.ox+=now.x-pinch.x;view.oy+=now.y-pinch.y;
+   if(pinch.d>0&&now.d>0)zoomAt(now.x-r.left,now.y-r.top,now.d/pinch.d,false);
+   pinch=now;moved=999;scheduleDraw()}});
+ function endPointer(e){const wasTap=e.type==="pointerup"&&pointers.size===1&&moved<6;pointers.delete(e.pointerId);
+  if(pointers.size<2)pinch=null;if(pointers.size===0&&wasTap)mapPick(e)}
+ c.addEventListener("pointerup",endPointer);c.addEventListener("pointercancel",endPointer);
+ c.addEventListener("gesturestart",e=>e.preventDefault());
+ c.addEventListener("wheel",e=>{e.preventDefault();const r=c.getBoundingClientRect();
+  zoomAt(e.clientX-r.left,e.clientY-r.top,Math.exp(-e.deltaY*.0015))},{passive:false});
+ let resizeT=0;addEventListener("resize",()=>{clearTimeout(resizeT);resizeT=setTimeout(()=>{
+  if(!view){drawMap();return}const r=c.getBoundingClientRect();if(Math.abs(r.width-view.w)<1&&Math.abs(r.height-view.h)<1)return;
+  const cx=(view.w/2-view.ox)/view.scale,cy=(view.h/2-view.oy)/view.scale,dpr=devicePixelRatio||1;
+  c.width=r.width*dpr;c.height=r.height*dpr;view.w=r.width;view.h=r.height;view.dpr=dpr;
+  view.ox=r.width/2-cx*view.scale;view.oy=r.height/2-cy*view.scale;drawMap()},120)});
 })();
 
 
