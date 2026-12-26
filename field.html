@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>柴狗田地登記｜種花田地即時狀態</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;background:#f4f7fb;color:#123}
+header{background:#1565d8;color:#fff;padding:16px;text-align:center}header h1{margin:0;font-size:24px}header p{margin:6px 0 0;font-size:14px;opacity:.92}
+.wrap{max-width:1100px;margin:0 auto;padding:14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.tab{border:0;border-radius:999px;padding:9px 16px;background:#dbeafe;color:#123;font-size:16px;cursor:pointer}.tab.on{background:#1565d8;color:#fff;font-weight:700}
+.legend{display:flex;gap:14px;flex-wrap:wrap;background:#fff;border-radius:12px;padding:10px 14px;font-size:15px}
+.dot{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;margin-top:12px}
+.card{border-radius:12px;padding:12px 10px;min-height:92px;cursor:pointer;border:2px solid transparent;color:#102a12}
+.card b{font-size:17px;display:block}.card span{font-size:13px;display:block;margin-top:5px;word-break:break-all}
+.free{background:#b9f0c2}.busy{background:#ffe58a}.done{background:#ffb3b3}
+.card:active{transform:scale(.98)}
+#status{margin:10px 2px;font-size:14px;color:#456}
+dialog{border:0;border-radius:16px;padding:20px;width:min(92vw,420px)}dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog label{display:block;margin:12px 0 4px;font-weight:700}dialog input,dialog select{width:100%;padding:11px;font-size:16px;border:1px solid #bbb;border-radius:10px}
+.row{display:flex;gap:8px;margin-top:18px}.row button{flex:1;padding:12px;border:0;border-radius:10px;font-size:16px;cursor:pointer}
+.primary{background:#1565d8;color:#fff;font-weight:700}.ghost{background:#e5e7eb}.danger{background:#fee2e2;color:#991b1b}
+footer{text-align:center;color:#678;font-size:13px;padding:22px}
+</style></head><body>
+<header><h1>🐶 柴狗田地登記</h1><p>登記使用了哪一塊田、種了什麼花，狀態即時更新</p></header>
+<div class="wrap">
+ <div class="tabs" id="tabs"></div>
+ <div class="legend"><span><i class="dot" style="background:#58c96b"></i>綠色＝還沒被種走</span><span><i class="dot" style="background:#f5c542"></i>黃色＝正在種</span><span><i class="dot" style="background:#ef6464"></i>紅色＝已被種走</span><span id="count"></span></div>
+ <div id="status">載入中…</div>
+ <div class="grid" id="grid"></div>
+</div>
+<dialog id="dlg"><h2 id="dlgTitle" style="margin:0"></h2>
+ <label>你的名字</label><input id="fUser" placeholder="例如：柴柴">
+ <label>種什麼花</label><input id="fFlower" placeholder="例如：紅色玫瑰">
+ <label>狀態</label><select id="fState"><option value="busy">🟡 正在種（預留）</option><option value="done">🔴 已種完</option><option value="free">🟢 取消登記（變回未種）</option></select>
+ <div class="row"><button class="ghost" onclick="dlg.close()">取消</button><button class="primary" id="saveBtn">登記</button></div>
+</dialog>
+<footer>ShiBaGPS 田地登記 v1｜點任一區塊即可登記</footer>
+<script>
+// 後端 Apps Script 網址（部署後填入，見 AppsScript部署步驟-v1.txt）；空白時為本機示範模式
+const API_URL="";
+const CATEGORIES=[{id:"india-mumbai",name:"印度孟買",routes:["印1 32收", "印2 17收", "印3 25收", "印4 26收", "印5 27收", "印6 51收", "印6-1 25收", "印6-2 26收", "印7 52收", "印7-1 26收", "印7-2 26收", "印8 65收", "印8-1 30收", "印8-2 35收", "印9 25收", "印10 44收", "印11 35收", "印12 17收", "印13 27收", "印14 22收", "印15 17收", "印16 28收", "印17 24收", "印18 14收果", "印19 17收", "印20 24收", "印21 21收", "印22 14收", "印23 25收", "印24 19收", "印25 20收", "印41 19收", "印42 21收", "印43 19收", "印44 29收", "印45 20收", "印46 28收", "印47 33收", "印48 28收", "印49 13收", "印50 27收", "印51 39收", "印52 31收", "印53 26收", "印54 19收", "印55 52收", "印56 28收", "印57 34收", "印58 30收", "印59 18收", "印60 48收", "印61 35收", "印62 32收", "印63 34收", "印64 29收", "印65 35收", "印66 28收", "印67 43收", "印68 57收", "印69 43收", "印69A 77收", "印70 34收", "印71 83收", "印72 68收", "印73 33收", "印74 37收", "印75 16收", "印76 30收", "印77 27收", "印78 54收", "印79 108收", "印80 51收", "印81 45收", "印82 45收", "印83 25收", "印84 30收", "印85 42收", "印86 40收", "印87 48收", "印88 30收", "印89 14收", "印90 12收", "印91 17收", "印92 28收", "印93 69收", "印94(A) 74收", "印94(B) 44收", "印94(C) 126收", "印94(全) 244收", "印95 28收", "印96 36收", "印97 57收", "印98 32收", "印99 19收", "印100 45收", "印101 25收", "印102 26收", "印103 23收", "印104 44收", "印105 67收", "印106 34收", "印107 46收"]}];
+let cat=CATEGORIES[0], records={}, current="";
+const $=id=>document.getElementById(id), dlg=$("dlg");
+function key(r){return cat.id+"|"+r}
+function renderTabs(){$("tabs").innerHTML=CATEGORIES.map(c=>`<button class="tab ${c===cat?'on':''}" onclick="pickCat('${c.id}')">${c.name}（${c.routes.length}）</button>`).join("")}
+function pickCat(id){cat=CATEGORIES.find(c=>c.id===id);renderTabs();render()}
+function render(){
+ let n={free:0,busy:0,done:0};
+ $("grid").innerHTML=cat.routes.map(r=>{const rec=records[key(r)]||{};const st=rec.state||"free";n[st]++;
+  const sub=st==="free"?"還沒被種走":`${rec.user||""}${rec.flower?"・"+rec.flower:""}${rec.time?"<br>"+rec.time:""}`;
+  return `<div class="card ${st}" onclick="openDlg('${r.replace(/'/g,"\\'")}')"><b>${r}</b><span>${sub}</span></div>`}).join("");
+ $("count").textContent=`共 ${cat.routes.length} 條｜未種 ${n.free}・正在種 ${n.busy}・已種走 ${n.done}`;
+}
+function openDlg(r){current=r;$("dlgTitle").textContent=cat.name+"｜"+r;
+ const rec=records[key(r)]||{};$("fUser").value=rec.user||localStorage.getItem("fieldUser")||"";
+ $("fFlower").value=rec.flower||"";$("fState").value=rec.state==="done"?"done":"busy";dlg.showModal()}
+$("saveBtn").onclick=async()=>{
+ const user=$("fUser").value.trim(),flower=$("fFlower").value.trim(),state=$("fState").value;
+ if(state!=="free"&&!user){alert("請填你的名字");return}
+ localStorage.setItem("fieldUser",user);
+ const rec={category:cat.id,route:current,state,user,flower,time:new Date().toLocaleString("zh-TW",{hour12:false})};
+ records[key(current)]=state==="free"?{}:rec;render();dlg.close();
+ if(!API_URL){localStorage.setItem("fieldRecords",JSON.stringify(records));$("status").textContent="本機示範模式：已存在這台裝置，後端部署後全體即時同步。";return}
+ try{await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},
+   body:new URLSearchParams({action:"register",...rec})});await load()}catch(e){$("status").textContent="登記送出失敗，請檢查網路後重試。"}
+};
+async function load(){
+ if(!API_URL){try{records=JSON.parse(localStorage.getItem("fieldRecords")||"{}")}catch(e){}
+  $("status").textContent="本機示範模式（後端尚未部署）：登記只存在這台裝置。";render();return}
+ try{const r=await fetch(API_URL+"?action=list&t="+Date.now());const d=await r.json();
+  records={};(d.records||[]).forEach(x=>{if(x.state&&x.state!=="free")records[x.category+"|"+x.route]=x});
+  $("status").textContent="已同步 "+new Date().toLocaleTimeString("zh-TW",{hour12:false})+"（每 15 秒自動更新）";render()}
+ catch(e){$("status").textContent="同步失敗，保留目前畫面，稍後自動重試。"}
+}
+renderTabs();load();setInterval(load,15000);
+</script></body></html>
