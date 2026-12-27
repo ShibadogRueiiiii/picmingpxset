@@ -75,9 +75,9 @@ dialog{max-height:92vh;overflow-y:auto}
  <div class="row"><button class="ghost" onclick="dlg.close()">取消</button><button class="primary" id="saveBtn">登記</button></div>
 </dialog>
 <dialog id="clearDlg"><h2 id="clearTitle" style="margin:0"></h2><p id="clearInfo"></p><p id="clearQuestion">請問是否清除此路徑種花紀錄</p><div class="row"><button class="primary" id="completeConfirm">已完成</button><button class="danger" id="clearConfirm">清除</button><button class="ghost" id="clearCancel">取消</button></div></dialog>
-<footer>ShiBaGPS 田地登記 v16｜預覽地圖雙指放大縮小修復亂跳（單一手勢追蹤）；路徑填色區塊標記編號（94A／94B／94C 連英文，純數字只標數字），放大可看編號；只有已完成才顯示倒數，正在種不倒數；正在種再點可按已完成，花種可單選或複選，登記可選倒數 23／6／3 小時</footer>
+<footer>ShiBaGPS 田地登記 v17｜登記併發保護：兩人同時登記同一塊田，後送的會被擋下並提示已被他人登記、畫面立即重新同步（後端 Apps Script 新版部署後生效，部署前照舊運作）；正在種彈窗不再顯示倒數，正在種的「清除」改名「取消種植」；只有已完成才顯示倒數、正在種不倒數，誰登記只有誰可完成／取消／清除（超級使用者例外），登記可選倒數 23／6／3 小時</footer>
 <script>
-// 後端 Apps Script 網址（部署後填入，見 AppsScript部署步驟-v1.txt）；空白時為本機示範模式
+// 後端 Apps Script 網址（見 AppsScript部署步驟-v2.txt）；空白時為本機示範模式。v17 起送 owner/expectedOwner/expectedStatus 做條件式寫入，新舊欄位都帶，舊後端忽略多餘欄位照常運作
 const API_URL="https://script.google.com/macros/s/AKfycbyE8MmOmgRmLPnhDxazGz37Dj1Goa8eXj10CN7RHAtt8jxmr6_lN70mlcSkZBuxjv4zoQ/exec";
 const CATEGORIES=[{"id": "india-mumbai", "name": "印度孟買", "routes": ["印1 32收", "印2 17收", "印3 25收", "印4 26收", "印5 27收", "印6 51收", "印6-1 25收", "印6-2 26收", "印7 52收", "印7-1 26收", "印7-2 26收", "印8 65收", "印8-1 30收", "印8-2 35收", "印9 25收", "印10 44收", "印11 35收", "印12 17收", "印13 27收", "印14 22收", "印15 17收", "印16 28收", "印17 24收", "印18 14收果", "印19 17收", "印20 24收", "印21 21收", "印22 14收", "印23 25收", "印24 19收", "印25 20收", "印41 19收", "印42 21收", "印43 19收", "印44 29收", "印45 20收", "印46 28收", "印47 33收", "印48 28收", "印49 13收", "印50 27收", "印51 39收", "印52 31收", "印53 26收", "印54 19收", "印55 52收", "印56 28收", "印57 34收", "印58 30收", "印59 18收", "印60 48收", "印61 35收", "印62 32收", "印63 34收", "印64 29收", "印65 35收", "印66 28收", "印67 43收", "印68 57收", "印69 43收", "印69A 77收", "印70 34收", "印71 83收", "印72 68收", "印73 33收", "印74 37收", "印75 16收", "印76 30收", "印77 27收", "印78 54收", "印79 108收", "印80 51收", "印81 45收", "印82 45收", "印83 25收", "印84 30收", "印85 42收", "印86 40收", "印87 48收", "印88 30收", "印89 14收", "印90 12收", "印91 17收", "印92 28收", "印93 69收", "印94(A) 74收", "印94(B) 44收", "印94(C) 126收", "印94(全) 244收", "印95 28收", "印96 36收", "印97 57收", "印98 32收", "印99 19收", "印100 45收", "印101 25收", "印102 26收", "印103 23收", "印104 44收", "印105 67收", "印106 34收", "印107 46收"]}, {"id": "india-new", "name": "印度新花田", "routes": ["印度 新花田1 12朵收", "印度 新花田2 45收", "印度 新花田3 17收", "印度 新花田4 38收", "印度 新花田5  29收", "印度 新花田6  34收", "印度 新花田7 68收", "印度 新花田8 26收", "印度 新花田9 61收", "印度 新花田10 30收", "印度 新花田11 56收", "印度 新花田12 29收", "印度 新花田13 18收", "印度 新花田14 29收", "印度 新花田15 31收", "印度 新花田16 17收", "印度 新花田17 44收", "印度 新花田18 45收", "印度 新花田19 16收", "印度 新花田20 22收", "印度 新花田21 30收", "印度 新花田22 60收", "印度 新花田23 57收"]}, {"id": "philippines", "name": "菲律賓", "routes": ["菲1 收果", "菲2 22收果", "菲3 10 收果", "菲4 12收果", "菲5 23收果", "菲6 11收果", "菲7 10收果", "菲8 15收果", "菲9 15收果", "菲10 21收果", "菲11 13收果", "菲12 15收果", "菲12 19收果", "菲13 11收果", "菲14 16收果", "菲15 11收果", "菲16 22收果", "菲17 14收果", "菲18 14收果", "菲19 15收果", "菲20 9收果", "菲21 28收果", "菲22 33收", "菲23 11", "菲24 38收", "菲25 11收果", "菲26 9收果", "菲27 14收果", "菲28 10收果", "菲29 16收果", "菲30 14收果", "菲31 19收果", "菲32 7收果", "菲33 14收果", "菲34 22收果", "菲35 19收果", "菲37 18收果", "菲38 18收", "菲39 11收果", "菲40 28收果", "菲41 9收", "菲42 11收", "菲43 20收"]}, {"id": "australia", "name": "澳洲", "routes": ["澳1 10收果", "澳2 11收果", "澳3 12收果", "澳4 收果", "澳6 16收果", "澳7收果", "澳8 29收果"]}];
 let cat=CATEGORIES[0], records={}, current="";
@@ -152,13 +152,20 @@ let clearTarget=null;
 function isSuperUser(){return !!authUser&&(authUser.account==="shibadog0199"||authUser.identity==="柴魚片狗罐頭")}
 function isRecordOwner(rec){if(!authUser||!rec)return false;const u=(rec.user||"").trim();return !!u&&(u===authUser.identity||u===authUser.account)}
 function canClearRecord(rec){return isSuperUser()||isRecordOwner(rec)}
+function myName(){return (authUser&&(authUser.identity||authUser.account))||""}
+async function postField(params){const resp=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:new URLSearchParams(params)});return resp.json().catch(()=>({}))}
+async function handleConflict(d){await load();const r=d&&d.record,who=r&&(r.user||r.owner);
+ alert(who?`⚠️ 此路徑已被「${who}」登記／狀態已變更，畫面已重新同步，請確認最新狀態。`:"⚠️ 此路徑已被他人登記／狀態已變更，畫面已重新同步，請確認最新狀態。");
+ $("status").textContent="⚠️ 已被他人登記／狀態已變更，已重新同步最新狀態。"}
 function openDlg(r){current=r;const rec=records[key(r)]||{};
  if(rec.state==="busy"||rec.state==="done"){
   if(canClearRecord(rec)){clearTarget={category:cat.id,catName:cat.name,route:r};
    $("clearTitle").textContent=cat.name+"｜"+r;
-   $("clearInfo").textContent=`目前登記：${rec.user||""}${rec.flower?"・"+rec.flower:""}${rec.time?"｜"+rec.time:""}`;
+   const infoTime=rec.state==="done"?(rec.time||""):String(rec.time||"").replace(/（倒數[^）]*）/,"").trim();
+   $("clearInfo").textContent=`目前登記：${rec.user||""}${rec.flower?"・"+rec.flower:""}${infoTime?"｜"+infoTime:""}`;
    $("completeConfirm").style.display=rec.state==="busy"?"":"none";
-   $("clearQuestion").textContent=rec.state==="busy"?"種完了可以按「已完成」；按錯路徑可以按「清除」。":"請問是否清除此路徑種花紀錄";
+   $("clearConfirm").textContent=rec.state==="busy"?"取消種植":"清除";
+   $("clearQuestion").textContent=rec.state==="busy"?"種完了可以按「已完成」；按錯路徑可以按「取消種植」。":"請問是否清除此路徑種花紀錄";
    $("clearDlg").showModal();return}
   alert(`此路徑已由「${rec.user||"其他用戶"}」登記，只有登記本人可以清除紀錄。`);return}
  $("dlgTitle").textContent=cat.name+"｜"+r;
@@ -170,16 +177,16 @@ $("clearConfirm").onclick=async()=>{
  const target=clearTarget,k=target.category+"|"+target.route,rec=records[k];
  if(!rec||rec.state==="free"){$("clearDlg").close();render();return}
  if(!canClearRecord(rec)){alert(`此路徑已由「${rec.user||"其他用戶"}」登記，只有登記本人可以清除紀錄。`);$("clearDlg").close();return}
- const btn=$("clearConfirm");btn.disabled=true;btn.textContent="清除中…";
+ const btn=$("clearConfirm"),label=rec.state==="busy"?"取消種植":"清除";btn.disabled=true;btn.textContent=rec.state==="busy"?"取消中…":"清除中…";
  delete records[k];render();
  try{
-  if(API_URL){const resp=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},
-   body:new URLSearchParams({action:"register",category:target.category,route:target.route,state:"free",user:"",flower:"",time:new Date().toLocaleString("zh-TW",{hour12:false})})});
-   const d=await resp.json().catch(()=>({}));if(!resp.ok||d.ok===false)throw new Error("clear failed");await load()}
+  if(API_URL){const d=await postField({action:"clear",category:target.category,route:target.route,path:target.route,state:"free",status:"free",user:"",owner:myName(),flower:"",time:new Date().toLocaleString("zh-TW",{hour12:false}),expectedOwner:rec.user||"",expectedStatus:rec.state,super:isSuperUser()?"1":""});
+   if(d.conflict){$("clearDlg").close();clearTarget=null;await handleConflict(d);return}
+   if(d.ok===false)throw new Error("clear failed");await load()}
   else localStorage.setItem("fieldRecords",JSON.stringify(records));
-  $("clearDlg").close();clearTarget=null;$("status").textContent=`已清除「${target.catName}｜${target.route}」種花紀錄。`;
- }catch(e){records[k]=rec;render();alert("清除失敗，請檢查網路後重試。")}
- finally{btn.disabled=false;btn.textContent="清除"}
+  $("clearDlg").close();clearTarget=null;$("status").textContent=rec.state==="busy"?`已取消種植「${target.catName}｜${target.route}」。`:`已清除「${target.catName}｜${target.route}」種花紀錄。`;
+ }catch(e){records[k]=rec;render();alert(label+"失敗，請檢查網路後重試。")}
+ finally{btn.disabled=false;btn.textContent=label}
 };
 $("completeConfirm").onclick=async()=>{
  if(!clearTarget)return;
@@ -190,9 +197,9 @@ $("completeConfirm").onclick=async()=>{
  const doneRec={...rec,category:target.category,route:target.route,state:"done"};
  records[k]=doneRec;render();
  try{
-  if(API_URL){const resp=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},
-   body:new URLSearchParams({action:"register",...doneRec})});
-   const d=await resp.json().catch(()=>({}));if(!resp.ok||d.ok===false)throw new Error("complete failed");await load()}
+  if(API_URL){const d=await postField({action:"complete",...doneRec,path:target.route,status:"done",owner:myName(),expectedOwner:rec.user||"",expectedStatus:"busy",super:isSuperUser()?"1":""});
+   if(d.conflict){$("clearDlg").close();clearTarget=null;await handleConflict(d);return}
+   if(d.ok===false)throw new Error("complete failed");await load()}
   else localStorage.setItem("fieldRecords",JSON.stringify(records));
   $("clearDlg").close();clearTarget=null;$("status").textContent=`已完成「${target.catName}｜${target.route}」，網站已變紅色已種走。`;
  }catch(e){records[k]=rec;render();alert("已完成同步失敗，請檢查網路後重試。")}
@@ -211,8 +218,10 @@ $("saveBtn").onclick=async()=>{
   time:`${fmt(now)}（倒數${pickedDuration}小時，到期 ${fmt(exp)}）`};
  records[key(current)]=rec;render();dlg.close();
  if(!API_URL){localStorage.setItem("fieldRecords",JSON.stringify(records));$("status").textContent="本機示範模式：已存在這台裝置，後端部署後全體即時同步。";return}
- try{await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},
-   body:new URLSearchParams({action:"register",...rec})});await load()}catch(e){$("status").textContent="登記送出失敗，請檢查網路後重試。"}
+ try{const d=await postField({action:state==="busy"?"reserve":"register",...rec,path:current,owner:user,status:state,expectedOwner:"",expectedStatus:"free",super:isSuperUser()?"1":""});
+  if(d.conflict){await handleConflict(d);return}
+  if(d.ok===false)throw new Error("register failed");
+  await load();$("status").textContent=`已登記「${cat.name}｜${current}」。`}catch(e){$("status").textContent="登記送出失敗，請檢查網路後重試。";load()}
 };
 async function load(){
  if(!API_URL){try{records=JSON.parse(localStorage.getItem("fieldRecords")||"{}")}catch(e){}
