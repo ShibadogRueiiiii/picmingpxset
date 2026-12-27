@@ -75,7 +75,7 @@ dialog{max-height:92vh;overflow-y:auto}
  <div class="row"><button class="ghost" onclick="dlg.close()">取消</button><button class="primary" id="saveBtn">登記</button></div>
 </dialog>
 <dialog id="clearDlg"><h2 id="clearTitle" style="margin:0"></h2><p id="clearInfo"></p><p id="clearQuestion">請問是否清除此路徑種花紀錄</p><div class="row"><button class="primary" id="completeConfirm">已完成</button><button class="danger" id="clearConfirm">清除</button><button class="ghost" id="clearCancel">取消</button></div></dialog>
-<footer>ShiBaGPS 田地登記 v17｜登記併發保護：兩人同時登記同一塊田，後送的會被擋下並提示已被他人登記、畫面立即重新同步（後端 Apps Script 新版部署後生效，部署前照舊運作）；正在種彈窗不再顯示倒數，正在種的「清除」改名「取消種植」；只有已完成才顯示倒數、正在種不倒數，誰登記只有誰可完成／取消／清除（超級使用者例外），登記可選倒數 23／6／3 小時</footer>
+<footer>ShiBaGPS 田地登記 v18｜修澳8同步：舊版程式 path 帶分類前綴另存一列，網站讀回剝前綴合併（done 優先），正在種／已完成正常顯示；登記併發保護：兩人同時登記同一塊田，後送的會被擋下並提示已被他人登記、畫面立即重新同步（後端 Apps Script 新版部署後生效，部署前照舊運作）；正在種彈窗不再顯示倒數，正在種的「清除」改名「取消種植」；只有已完成才顯示倒數、正在種不倒數，誰登記只有誰可完成／取消／清除（超級使用者例外），登記可選倒數 23／6／3 小時</footer>
 <script>
 // 後端 Apps Script 網址（見 AppsScript部署步驟-v2.txt）；空白時為本機示範模式。v17 起送 owner/expectedOwner/expectedStatus 做條件式寫入，新舊欄位都帶，舊後端忽略多餘欄位照常運作
 const API_URL="https://script.google.com/macros/s/AKfycbyE8MmOmgRmLPnhDxazGz37Dj1Goa8eXj10CN7RHAtt8jxmr6_lN70mlcSkZBuxjv4zoQ/exec";
@@ -227,7 +227,7 @@ async function load(){
  if(!API_URL){try{records=JSON.parse(localStorage.getItem("fieldRecords")||"{}")}catch(e){}
   $("status").textContent="本機示範模式（後端尚未部署）：登記只存在這台裝置。";render();return}
  try{const r=await fetch(API_URL+"?action=list&t="+Date.now());const d=await r.json();
-  records={};(d.records||[]).forEach(x=>{if(x.state&&x.state!=="free")records[x.category+"|"+x.route]=x});
+  records={};(d.records||[]).forEach(x=>{if(!x.state||x.state==="free")return;let route=x.route||"";if(x.category&&route.startsWith(x.category+"/"))route=route.slice(x.category.length+1);const k=x.category+"|"+route,rank={done:2,busy:1}[x.state]||0,old=records[k];if(!old||rank>({done:2,busy:1}[old.state]||0))records[k]={...x,route}});
   $("status").textContent="已同步 "+new Date().toLocaleTimeString("zh-TW",{hour12:false})+"（每 15 秒自動更新）";render()}
  catch(e){$("status").textContent="同步失敗，保留目前畫面，稍後自動重試。"}
 }
