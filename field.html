@@ -74,8 +74,9 @@ dialog{max-height:92vh;overflow-y:auto}
  <label>時間倒數</label><div class="colorRow" id="durationRow"></div>
  <div class="row"><button class="ghost" onclick="dlg.close()">取消</button><button class="primary" id="saveBtn">登記</button></div>
 </dialog>
-<dialog id="clearDlg"><h2 id="clearTitle" style="margin:0"></h2><p id="clearInfo"></p><p id="clearQuestion">請問是否清除此路徑種花紀錄</p><div class="row"><button class="primary" id="completeConfirm">已完成</button><button class="danger" id="clearConfirm">清除</button><button class="ghost" id="clearCancel">取消</button></div></dialog>
-<footer>ShiBaGPS 田地登記 v19｜倒數到期（已完成）直接自動清除變回未種，網站與 ShiBaGPS 程式同步，誰看到到期都會清掉後端紀錄、不用等登記本人手動清除；修澳8同步：舊版程式 path 帶分類前綴另存一列，網站讀回剝前綴合併（done 優先），正在種／已完成正常顯示；登記併發保護：兩人同時登記同一塊田，後送的會被擋下並提示已被他人登記、畫面立即重新同步（後端 Apps Script 新版部署後生效，部署前照舊運作）；正在種彈窗不再顯示倒數，正在種的「清除」改名「取消種植」；只有已完成才顯示倒數、正在種不倒數，誰登記只有誰可完成／取消／清除（超級使用者例外），登記可選倒數 23／6／3 小時</footer>
+<dialog id="clearDlg"><h2 id="clearTitle" style="margin:0"></h2><p id="clearInfo"></p><p id="clearQuestion">請問是否清除此路徑種花紀錄</p><div class="row"><button class="ghost" id="copyRouteInfo">📋 一鍵複製路徑資訊</button><button class="primary" id="completeConfirm">已完成</button><button class="danger" id="clearConfirm">清除</button><button class="ghost" id="clearCancel">取消</button></div></dialog>
+<dialog id="copyDlg"><h2 style="margin:0">🔴 已完成</h2><p id="copyInfo" style="white-space:pre-line"></p><div class="row"><button class="primary" id="copyDoneInfo">📋 一鍵複製種好資訊</button><button class="ghost" id="copyClose">關閉</button></div></dialog>
+<footer>ShiBaGPS 田地登記 v20｜自己正在種彈窗新增「📋 一鍵複製路徑資訊」，按「已完成」後彈窗一鍵複製種好資訊（路徑苗數＋花種＋首點座標＋剩餘時間，與 ShiBaGPS 程式同步）；倒數到期（已完成）直接自動清除變回未種，網站與 ShiBaGPS 程式同步，誰看到到期都會清掉後端紀錄、不用等登記本人手動清除；修澳8同步：舊版程式 path 帶分類前綴另存一列，網站讀回剝前綴合併（done 優先），正在種／已完成正常顯示；登記併發保護：兩人同時登記同一塊田，後送的會被擋下並提示已被他人登記、畫面立即重新同步（後端 Apps Script 新版部署後生效，部署前照舊運作）；正在種彈窗不再顯示倒數，正在種的「清除」改名「取消種植」；只有已完成才顯示倒數、正在種不倒數，誰登記只有誰可完成／取消／清除（超級使用者例外），登記可選倒數 23／6／3 小時</footer>
 <script>
 // 後端 Apps Script 網址（見 AppsScript部署步驟-v2.txt）；空白時為本機示範模式。v17 起送 owner/expectedOwner/expectedStatus 做條件式寫入，新舊欄位都帶，舊後端忽略多餘欄位照常運作
 const API_URL="https://script.google.com/macros/s/AKfycbyE8MmOmgRmLPnhDxazGz37Dj1Goa8eXj10CN7RHAtt8jxmr6_lN70mlcSkZBuxjv4zoQ/exec";
@@ -179,13 +180,27 @@ async function postField(params){const resp=await fetch(API_URL,{method:"POST",h
 async function handleConflict(d){await load();const r=d&&d.record,who=r&&(r.user||r.owner);
  alert(who?`⚠️ 此路徑已被「${who}」登記／狀態已變更，畫面已重新同步，請確認最新狀態。`:"⚠️ 此路徑已被他人登記／狀態已變更，畫面已重新同步，請確認最新狀態。");
  $("status").textContent="⚠️ 已被他人登記／狀態已變更，已重新同步最新狀態。"}
+// v20 (Shiba): 一鍵複製路徑/種好資訊，格式與程式相同:
+// 印1 32苗 櫻花 19.070471,72.847867 / 剩餘時間：22小時15分
+function routeSeedlingLabel(route){const m=String(route||"").trim().match(/^(.*?)\s*(\d+)\s*收(?:果)?$/);return m?m[1].trim()+" "+m[2]+"苗":String(route||"").trim()}
+function routeCopyText(route,rec){const pts=(typeof ROUTE_POINTS!=="undefined"&&ROUTE_POINTS[route])||[];const first=pts[0];
+ const coord=first?Number(first[0]).toFixed(6)+","+Number(first[1]).toFixed(6):"無座標";
+ const exp=expiryOf(rec||{}),min=exp?Math.max(0,Math.floor((exp-Date.now())/60000)):0;
+ return routeSeedlingLabel(route)+" "+((rec&&rec.flower)||"")+" "+coord+"\n剩餘時間："+Math.floor(min/60)+"小時"+(min%60)+"分"}
+async function copyText(text){try{await navigator.clipboard.writeText(text);return true}catch(e){
+ const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+ document.body.appendChild(ta);ta.focus();ta.select();
+ let ok=false;try{ok=document.execCommand("copy")}catch(_){}
+ ta.remove();return ok}}
+function showCopyDone(route,rec){$("copyInfo").textContent=routeCopyText(route,rec);
+ $("copyDoneInfo").textContent="📋 一鍵複製種好資訊";$("copyDlg").showModal()}
 function openDlg(r){current=r;if(pruneExpired())render();const rec=records[key(r)]||{};
  if(rec.state==="busy"||rec.state==="done"){
   if(canClearRecord(rec)){clearTarget={category:cat.id,catName:cat.name,route:r};
    $("clearTitle").textContent=cat.name+"｜"+r;
    const infoTime=rec.state==="done"?(rec.time||""):String(rec.time||"").replace(/（倒數[^）]*）/,"").trim();
    $("clearInfo").textContent=`目前登記：${rec.user||""}${rec.flower?"・"+rec.flower:""}${infoTime?"｜"+infoTime:""}`;
-   $("completeConfirm").style.display=rec.state==="busy"?"":"none";
+   $("completeConfirm").style.display=rec.state==="busy"?"":"none";$("copyRouteInfo").style.display=rec.state==="busy"?"":"none";$("copyRouteInfo").textContent="📋 一鍵複製路徑資訊";
    $("clearConfirm").textContent=rec.state==="busy"?"取消種植":"清除";
    $("clearQuestion").textContent=rec.state==="busy"?"種完了可以按「已完成」；按錯路徑可以按「取消種植」。":"請問是否清除此路徑種花紀錄";
    $("clearDlg").showModal();return}
@@ -194,6 +209,15 @@ function openDlg(r){current=r;if(pruneExpired())render();const rec=records[key(r
  $("fUser").value=(authUser&&(authUser.identity||authUser.account))||localStorage.getItem("fieldUser")||"";
  parseFlower("");renderFlowerPicker();renderDurationPicker();$("fState").value="busy";dlg.showModal()}
 $("clearCancel").onclick=()=>$("clearDlg").close();
+$("copyRouteInfo").onclick=async()=>{if(!clearTarget)return;
+ const rec=records[clearTarget.category+"|"+clearTarget.route]||{};
+ const ok=await copyText(routeCopyText(clearTarget.route,rec));
+ $("copyRouteInfo").textContent=ok?"✅ 已複製":"複製失敗，請長按選取";
+ $("status").textContent=ok?"已複製路徑資訊。":"複製失敗，請再按一次。"};
+$("copyClose").onclick=()=>$("copyDlg").close();
+$("copyDoneInfo").onclick=async()=>{const ok=await copyText($("copyInfo").textContent);
+ $("copyDoneInfo").textContent=ok?"✅ 已複製":"複製失敗，請長按選取";
+ $("status").textContent=ok?"已複製種好資訊。":"複製失敗，請再按一次。"};
 $("clearConfirm").onclick=async()=>{
  if(!clearTarget)return;
  const target=clearTarget,k=target.category+"|"+target.route,rec=records[k];
@@ -224,6 +248,7 @@ $("completeConfirm").onclick=async()=>{
    if(d.ok===false)throw new Error("complete failed");await load()}
   else localStorage.setItem("fieldRecords",JSON.stringify(records));
   $("clearDlg").close();clearTarget=null;$("status").textContent=`已完成「${target.catName}｜${target.route}」，網站已變紅色已種走。`;
+  showCopyDone(target.route,records[k]&&records[k].state==="done"?records[k]:doneRec);
  }catch(e){records[k]=rec;render();alert("已完成同步失敗，請檢查網路後重試。")}
  finally{btn.disabled=false;btn.textContent="已完成"}
 };
