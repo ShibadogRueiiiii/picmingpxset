@@ -76,7 +76,7 @@ dialog{max-height:92vh;overflow-y:auto}
 </dialog>
 <dialog id="clearDlg"><h2 id="clearTitle" style="margin:0"></h2><p id="clearInfo"></p><p id="clearQuestion">請問是否清除此路徑種花紀錄</p><div class="row"><button class="ghost" id="clearCancel">取消</button><button class="danger" id="clearConfirm">清除</button><button class="ghost" id="firstBloom">🌱 第一顆剛開</button><button class="primary" id="completeConfirm">已全開</button></div></dialog>
 <dialog id="copyDlg"><h2 style="margin:0">🔴 已全開</h2><p id="copyInfo" style="white-space:pre-line"></p><div class="row"><button class="primary" id="copyDoneInfo">📋 一鍵複製種好資訊</button><button class="ghost" id="copyClose">關閉</button></div></dialog>
-<footer>ShiBaGPS 田地登記 v22｜首棵倒數照絕對時間算，手機時區不同（例如印度時區）也不會跳 25 小時；預留登記後彈窗按鈕只剩「取消／取消種植／第一顆剛開／已全開」（程式同步）：第一顆開了按「第一顆剛開」，首棵倒數照選的 23／6／3 小時從按下開始，路徑卡顯示「首棵剩餘時間：xx小時xx分鐘」；種完按「已全開」彈窗一鍵複製兩行（路徑苗數＋花種＋首點座標／首棵花點剩餘時間），有按第一顆用實際剩餘，忘記按就用倒數扣掉種花模式繞完整條路徑推算時間反推（每點約45秒，印1 32點約24分鐘、23小時倒數首棵剩22小時36分鐘）；倒數到期（已全開）直接自動清除變回未種，誰看到到期都會清掉；只有已全開才顯示一般倒數、正在種按第一顆後顯示首棵剩餘，誰登記只有誰可操作（超級使用者例外）</footer>
+<footer>ShiBaGPS 田地登記 v24｜首棵倒數照絕對時間算，手機時區不同（例如印度時區）也不會跳 25 小時；預留登記後彈窗按鈕只剩「取消／取消種植／第一顆剛開／已全開」（程式同步）：第一顆開了按「第一顆剛開」，首棵倒數照選的 23／6／3 小時從按下開始，路徑卡顯示「首棵剩餘時間：xx小時xx分鐘」；種完按「已全開」彈窗一鍵複製兩行（路徑苗數＋花種＋首點座標／首棵花點剩餘時間），有按第一顆用實際剩餘，忘記按就用倒數扣掉種花模式繞完整條路徑推算時間反推（每點約45秒，印1 32點約24分鐘、23小時倒數首棵剩22小時36分鐘）；首棵到期直接自動清除變回未種，不論正在種（已按第一顆）或已全開，誰看到到期都會清掉；純預留沒按第一顆、沒有首棵到期不清；只有已全開才顯示一般倒數、正在種按第一顆後顯示首棵剩餘，誰登記只有誰可操作（超級使用者例外）</footer>
 <script>
 // 後端 Apps Script 網址（見 AppsScript部署步驟-v2.txt）；空白時為本機示範模式。v17 起送 owner/expectedOwner/expectedStatus 做條件式寫入，新舊欄位都帶，舊後端忽略多餘欄位照常運作
 const API_URL="https://script.google.com/macros/s/AKfycbyE8MmOmgRmLPnhDxazGz37Dj1Goa8eXj10CN7RHAtt8jxmr6_lN70mlcSkZBuxjv4zoQ/exec";
@@ -92,10 +92,10 @@ function renderTabs(){if(!visibleCategories().includes(cat))cat=CATEGORIES[0];
  $("tabs").innerHTML=visibleCategories().map(c=>`<button class="tab ${c===cat?'on':''}" onclick="pickCat('${c.id}')">${c.name}（${c.routes.length}）</button>`).join("")}
 function pickCat(id){const c=visibleCategories().find(c=>c.id===id);if(!c)return;cat=c;view=null;renderTabs();render()}
 function routeQuery(){return ($("routeSearch").value||"").trim().toLowerCase()}
-function routeMatches(r){const q=routeQuery();if(!q)return true;let rec=records[key(r)]||{};if(isExpiredDone(rec))rec={};
+function routeMatches(r){const q=routeQuery();if(!q)return true;let rec=records[key(r)]||{};if(isExpiredRecord(rec))rec={};
  return (r+" "+(rec.user||"")+" "+(rec.flower||"")).toLowerCase().includes(q)}
 function escHtml(x){return String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function routeState(r){const rec=records[key(r)]||{};return isExpiredDone(rec)?"free":(rec.state||"free")}
+function routeState(r){const rec=records[key(r)]||{};return isExpiredRecord(rec)?"free":(rec.state||"free")}
 // v22 (Shiba 用戶回報首棵跳25小時): time 文字是台北時間牆鐘,
 // 解析必須照台北時間, 不能照瀏覽器當地時區 (手機在印度時區
 // UTC+5:30 看, 23小時會變25小時多)。ISO expires 是絕對時間優先用。
@@ -105,23 +105,29 @@ function expiryOf(rec){if(!rec)return 0;
  if(rec.expires){const t=Date.parse(rec.expires);if(!isNaN(t))return t}
  const m=String(rec.time||"").match(/到期\s*(\d{4}\/\d{1,2}\/\d{1,2}\s+\d{1,2}:\d{2}(?::\d{2})?)/);
  return m?parseTaipeiMs(m[1]):0}
-// v19 (Shiba): 倒數到期的已完成直接清掉變回未種，不再留紅卡顯示已到期。
-// 只有 done 才有倒數；busy 正在種不因時間到被清。看到到期的人就送
-// 後端清除 (expected 帶原登記人/狀態防誤清剛被別人重新登記的紀錄)，
+// v24 (Shiba): 只要有首棵到期且已到時間，不論黃色正在種 (busy，已按
+// 第一顆) 或紅色已完成 (done) 都直接清掉變回未種；純預留沒按第一顆、
+// 沒有首棵到期不清 (firstExpiryOf 只認「首棵到期」標記，預留的 expires
+// 不算)。done 舊紀錄沒首棵標記時維持照倒數到期清。看到到期的人就送
+// 後端清除 (expected 帶原登記人/原狀態防誤清剛被別人重新登記的紀錄)，
 // owner 送空字串走舊後端相容路徑，本人/他人/超級看到都清得掉。
-function isExpiredDone(rec,now){if(!rec||rec.state!=="done")return false;const exp=expiryOf(rec);return exp>0&&exp<=(now||Date.now())}
+// pruneExpired 掃全部紀錄，所有分類 (含塔納) 都清。
+function expiredAtOf(rec){if(!rec||(rec.state!=="busy"&&rec.state!=="done"))return 0;
+ const first=firstExpiryOf(rec);if(first)return first;
+ return rec.state==="done"?expiryOf(rec):0}
+function isExpiredRecord(rec,now){const exp=expiredAtOf(rec);return exp>0&&exp<=(now||Date.now())}
 const expiryClearSent=new Set();
 function clearExpiredRecord(catId,route,rec){
- const k=catId+"|"+route+"|"+expiryOf(rec)+"|"+(rec.user||"");
+ const k=catId+"|"+route+"|"+rec.state+"|"+expiredAtOf(rec)+"|"+(rec.user||"");
  if(expiryClearSent.has(k))return Promise.resolve(false);
  expiryClearSent.add(k);
  if(!API_URL){try{localStorage.setItem("fieldRecords",JSON.stringify(records))}catch(e){} return Promise.resolve(true)}
- return postField({action:"clear",category:catId,route:route,path:route,state:"free",status:"free",user:"",owner:"",flower:"",time:fmtTime(new Date()),expectedOwner:rec.user||"",expectedStatus:"done",super:""})
+ return postField({action:"clear",category:catId,route:route,path:route,state:"free",status:"free",user:"",owner:"",flower:"",time:fmtTime(new Date()),expectedOwner:rec.user||"",expectedStatus:rec.state,expectedExpires:rec.expires||"",expectedTime:rec.time||"",super:""})
   .then(d=>{if(d&&d.conflict){expiryClearSent.delete(k);load();return false}return !d||d.ok!==false})
   .catch(()=>{expiryClearSent.delete(k);return false})}
 function pruneExpired(now){let changed=false;now=now||Date.now();
  for(const k of Object.keys(records)){const rec=records[k];
-  if(isExpiredDone(rec,now)){const sep=k.indexOf("|");
+  if(isExpiredRecord(rec,now)){const sep=k.indexOf("|");
    delete records[k];changed=true;
    clearExpiredRecord(k.slice(0,sep),k.slice(sep+1),rec)}}
  return changed}
@@ -134,7 +140,7 @@ function tickCountdowns(){if(pruneExpired()){render();return}
  document.querySelectorAll(".firstRemain[data-first-exp]").forEach(el=>{
  el.textContent="🌱 首棵剩餘時間："+firstRemainingText(+el.dataset.firstExp)})}
 setInterval(tickCountdowns,1000);
-function cardHtml(r){let rec=records[key(r)]||{};if(isExpiredDone(rec))rec={};const st=rec.state||"free";const exp=st==="done"?expiryOf(rec):0;
+function cardHtml(r){let rec=records[key(r)]||{};if(isExpiredRecord(rec))rec={};const st=rec.state||"free";const exp=st==="done"?expiryOf(rec):0;
  const timeText=st==="done"?(rec.time||""):String(rec.time||"").replace(/（倒數[^）]*）/,"").replace(/（首棵到期[^）]*）/,"").trim();
  const firstExp=firstExpiryOf(rec);
  const firstLine=(st==="busy"&&firstExp)?`<br><b style="color:#d32f2f" class="firstRemain" data-first-exp="${firstExp}">🌱 首棵剩餘時間：${firstRemainingText(firstExp)}</b>`:"";
@@ -310,7 +316,7 @@ $("completeConfirm").onclick=async()=>{
 $("saveBtn").onclick=async()=>{
  const user=(authUser&&(authUser.identity||authUser.account))||$("fUser").value.trim(),flower=pickedFlowers.join("、"),state=$("fState").value;
  let existing=records[key(current)];
- if(isExpiredDone(existing)){await clearExpiredRecord(cat.id,current,existing);delete records[key(current)];existing=null}
+ if(isExpiredRecord(existing)){await clearExpiredRecord(cat.id,current,existing);delete records[key(current)];existing=null}
  if(existing&&(existing.state==="busy"||existing.state==="done")){alert(`此路徑已由「${existing.user||"其他用戶"}」登記，只有登記本人可以清除紀錄。`);dlg.close();render();return}
  if(!user){alert("請先登入");return}
  if(!pickedFlowers.length){alert("請先選顏色，再選種什麼花（可單選或複選）");return}
